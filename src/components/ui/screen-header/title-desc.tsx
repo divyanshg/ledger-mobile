@@ -1,0 +1,39 @@
+import * as React from 'react';
+
+import { Text, View } from '@/components/ui';
+import { cn } from '@/lib';
+
+type Props = {
+  title: string;
+  desc?: string;
+  headerType?: string;
+  darkMode?: boolean;
+};
+export const TitleDesc = ({ title, desc, headerType, darkMode }: Props) => {
+  const titleColor =
+    headerType === 'error'
+      ? 'text-brand-error'
+      : !darkMode
+        ? 'text-black'
+        : 'text-white';
+
+  return (
+    <View>
+      {title.length > 0 && (
+        <View className="flex-col items-start justify-start gap-y-[6px]">
+          <Text
+            className={cn('text-[26px] font-bold text-start', titleColor)}
+            numberOfLines={2}
+          >
+            {title}
+          </Text>
+          {desc ? (
+            <Text className={cn('text-start text-[15px]', titleColor)}>
+              {desc}
+            </Text>
+          ) : null}
+        </View>
+      )}
+    </View>
+  );
+};

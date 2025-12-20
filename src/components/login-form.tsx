@@ -1,0 +1,168 @@
+/* eslint-disable max-lines-per-function */
+import React from 'react';
+import { Controller, useFormContext } from 'react-hook-form';
+import { Text } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Button, ControlledInput, Select, View } from '@/components/ui';
+
+// New type for email form data
+export type EmailFormData = {
+  email: string;
+  password: string;
+  role: string;
+};
+
+export type LoginFormProps = {
+  onSubmit: any;
+  mode?: 'phone' | 'email';
+  isLoggingIn: boolean;
+};
+
+export const LoginForm = ({
+  onSubmit = () => {},
+  mode = 'phone',
+  isLoggingIn,
+}: LoginFormProps) => {
+  const { control, handleSubmit } = useFormContext<any>();
+
+  return (
+    <View className="flex-1 bg-brand-blue">
+      {/* 1. BACKGROUND & HEADER 
+         Using a deep dark background (slate-900) creates a B2B/Financial premium feel.
+         It contrasts sharply with the white form card below.
+      */}
+      <SafeAreaView className="flex-1">
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior="padding"
+          keyboardVerticalOffset={10}
+          contentContainerStyle={{ flex: 1 }}
+        >
+          <View className="flex-1 flex-col justify-end">
+            {/* BRANDING SECTION */}
+            <View className="flex px-6 pb-8 pt-10">
+              <Text className="text-4xl font-bold text-white opacity-95">
+                Glassy<Text className="text-blue-400">Book</Text>
+              </Text>
+              <Text className="mt-2 text-lg font-medium text-slate-300">
+                Manage your business.
+              </Text>
+            </View>
+
+            {/* 2. THE "GLASSY" FORM CARD
+               This white container with rounded-t-3xl (top corners rounded)
+               simulates a sheet of paper or a ledger sliding up.
+            */}
+            <View className="h-auto w-full rounded-t-[40px] bg-white px-6 pb-12 pt-10 shadow-2xl">
+              {/* Form Header */}
+              <View className="mb-8 flex-row items-center justify-between">
+                <Text className="text-2xl font-bold text-brand-blue">
+                  {mode === 'phone' ? 'Phone Login' : 'Secure Login'}
+                </Text>
+                {/* Visual indicator of active mode */}
+                <View className="rounded-full bg-blue-50 px-3 py-1">
+                  <Text className="text-xs font-bold uppercase tracking-widest text-blue-600">
+                    {mode === 'phone' ? 'MOBILE' : 'EMAIL'}
+                  </Text>
+                </View>
+              </View>
+
+              <View className="gap-y-5">
+                {mode === 'phone' ? (
+                  // Phone Login Form
+                  <View>
+                    <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Mobile Number
+                    </Text>
+                    <ControlledInput
+                      testID="phoneNumber"
+                      control={control}
+                      name="phoneNumber"
+                      placeholder="98765 43210"
+                      // Improved Input Styling: Filled background (bg-slate-50) looks more premium than outlines
+                      className="rounded-2xl border-0 bg-slate-50 px-4 py-5 text-lg font-medium text-slate-900"
+                    />
+                  </View>
+                ) : (
+                  // Email Login Form
+                  <>
+                    <View>
+                      <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        Email
+                      </Text>
+                      <ControlledInput
+                        testID="email"
+                        control={control}
+                        name="email"
+                        placeholder="name@company.com"
+                        keyboardType="email-address"
+                        className="rounded-2xl border-0 bg-slate-50 px-4 py-5 text-base font-medium text-slate-900"
+                      />
+                    </View>
+
+                    <View>
+                      <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        Password
+                      </Text>
+                      <ControlledInput
+                        testID="password"
+                        control={control}
+                        name="password"
+                        placeholder="••••••••"
+                        secureTextEntry
+                        className="rounded-2xl border-0 bg-slate-50 px-4 py-5 text-base font-medium text-slate-900"
+                      />
+                      {/* <TouchableOpacity className="mt-2 self-end">
+                        <Text className="text-sm font-medium text-blue-600">
+                          Forgot?
+                        </Text>
+                      </TouchableOpacity> */}
+                    </View>
+
+                    <View>
+                      <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        Access Role
+                      </Text>
+                      <Controller
+                        control={control}
+                        name="role"
+                        render={({ field: { onChange, value } }) => (
+                          <Select
+                            options={[
+                              { label: 'Admin Access', value: 'ADMIN' },
+                              { label: 'User', value: 'USER' },
+                            ]}
+                            onSelect={onChange}
+                            value={value}
+                            placeholder="Select Account Role"
+                            // A darker border or background for the select to differentiate it
+                            className="rounded-2xl border border-slate-200 bg-white p-4"
+                          />
+                        )}
+                      />
+                    </View>
+                  </>
+                )}
+
+                <View className="mt-6">
+                  <Button
+                    testID="login-button"
+                    label={isLoggingIn ? 'Verifying...' : 'Login'}
+                    onPress={handleSubmit(onSubmit)}
+                    disabled={isLoggingIn}
+                    loading={isLoggingIn}
+                    // Making the button massive and bold
+                    className="h-14 w-full rounded-2xl bg-brand-blue py-4 shadow-lg shadow-blue-900/20"
+                    textClassName="text-white font-bold"
+                  />
+                </View>
+              </View>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </View>
+  );
+};

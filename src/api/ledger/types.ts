@@ -1,0 +1,81 @@
+import { type User } from '@/types';
+
+export type LedgerEntry = {
+  id: string;
+  credit: number;
+  debit: number;
+  type: string;
+  billType: string;
+  description: string | null;
+  reference: string | null;
+  metadata: Record<string, unknown> | null;
+  processedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  accountId: string;
+  isApproved: boolean;
+  editAllowed: boolean;
+  stage: 'A' | 'B' | 'C';
+  paymentMode?: 'CASH' | 'CHEQUE';
+  history: BaseTransaction[];
+  notes: TransactionNote[];
+  user: {
+    id: string;
+    firstName: string;
+    middleName: string;
+    lastName: string;
+  };
+};
+
+export interface TransactionNote {
+  id: string;
+  createdAt: Date;
+  transactionId: string | null;
+  fromUserId: string;
+  from: User;
+  isSeen: boolean;
+  content: string;
+}
+
+export interface BaseTransaction {
+  id: string;
+  amount: number;
+  description: string;
+  type: 'PURCHASE' | 'PAYMENT';
+  billType: 'GST' | 'NON_GST' | 'FINAL';
+  paymentMode?: 'CASH' | 'CHEQUE';
+  reference?: string;
+  createdAt: string;
+  accountId?: string;
+}
+
+export type AdjustedTransaction = {
+  id: string;
+  amount: number;
+  pending: number;
+  paid: number;
+  createdAt: Date;
+  description?: string;
+  type: string;
+  billType: string;
+  reference?: string;
+};
+
+export type Payment = {
+  id: string;
+  amount: number;
+  type: string;
+  billType: string;
+  description: string | null;
+  reference: string | null;
+  metadata: Record<string, unknown> | null;
+  processedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  accountId: string;
+};
+
+export type PendingCheque = {
+  id: string;
+  currentVersion: BaseTransaction;
+};

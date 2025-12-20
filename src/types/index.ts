@@ -1,0 +1,65 @@
+export interface APIResponse<T> {
+  code: number;
+  message: string;
+  data?: T;
+}
+
+export interface PaginatedAPIResponse<T> extends APIResponse<T> {
+  pagination: {
+    totalPages: number;
+    totalCount: number;
+    currentPage: number;
+    limit: number;
+  };
+}
+
+export type APIError = Omit<APIResponse<void>, 'data'>;
+
+export type Role = {
+  id: string;
+  userId: string;
+  roleId: string;
+  scopeType: 'ADMIN' | 'USER';
+  scopeId: string | null;
+  assignedAt: string; // ISO date string
+  role: {
+    id: string;
+    name: string;
+    description: string | null;
+  };
+};
+
+// export type User = {
+//   id: string;
+//   username: string;
+//   firstName: string;
+//   middleName: string | null;
+//   lastName: string;
+//   isActive: boolean;
+//   createdAt: string; // ISO date string
+//   updatedAt: string; // ISO date string
+//   roles: Role[];
+// };
+
+export interface User {
+  id: string;
+  username: string;
+  firstName: string;
+  middleName: string | null;
+  lastName: string | null;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  role: string;
+  resetRequired: boolean;
+  referralCode?: {
+    code: string;
+  };
+}
+
+export enum TransactionTypeEnum {
+  PURCHASE,
+  PAYMENT,
+}
+
+export type TransactionType = typeof TransactionTypeEnum;

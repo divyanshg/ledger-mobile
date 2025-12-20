@@ -1,0 +1,81 @@
+/* eslint-disable max-lines-per-function */
+import { Link } from 'expo-router';
+import React from 'react';
+import { Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Button, Image } from '@/components/ui';
+
+export default function Login() {
+  return (
+    // 1. BACKGROUND: Changed from slate-900 to brand-blue as requested
+    <View className="flex-1 bg-brand-blue">
+      <SafeAreaView className="flex-1">
+        <View className="flex-1 flex-col justify-between">
+          {/* 2. TOP SECTION: BRANDING 
+             Centered logo and text against the blue background.
+          */}
+          <View className="flex-1 items-center justify-center gap-y-6 pt-10">
+            {/* Added a subtle shadow and rounded corners to the icon for a 'modern app' feel */}
+            <View className="shadow-xl shadow-black/20">
+              <Image
+                source={require('../../../assets/icon.png')}
+                resizeMode="cover"
+                className="size-48 rounded-[32px]"
+              />
+            </View>
+
+            <View className="items-center">
+              <Text className="text-4xl font-bold tracking-tight text-white">
+                GlassyBook
+              </Text>
+              <Text className="mt-2 text-lg font-medium text-white/80">
+                Seamless Business Finance
+              </Text>
+            </View>
+          </View>
+
+          {/* 3. BOTTOM SECTION: ACTION CARD
+             The white sheet slides up from the bottom.
+          */}
+          <View className="-mb-16 w-full rounded-t-[40px] bg-white px-6 pb-12 pt-10 shadow-2xl">
+            <Text className="mb-8 text-center text-xl font-bold text-slate-800">
+              Get Started
+            </Text>
+
+            <View className="flex-col gap-y-4">
+              {/* Primary Action: Email Login */}
+              <Link href={'/email-login'} asChild>
+                <Button className="h-16 w-full rounded-2xl bg-brand-blue shadow-lg shadow-blue-200">
+                  <Text className="text-lg font-bold text-white">
+                    Login with Email
+                  </Text>
+                </Button>
+              </Link>
+
+              {/* Secondary Action: Phone Login 
+                 Styled as a premium 'ghost' or 'outline' button. 
+                 Using slate-100 bg creates a nice tactile area without heavy borders.
+              */}
+              <Link href={'/phone-number'} asChild>
+                <Button
+                  className="h-16 w-full rounded-2xl border border-slate-200 bg-slate-50"
+                  variant="outline"
+                >
+                  <Text className="text-lg font-bold text-slate-700">
+                    Login with Phone Number
+                  </Text>
+                </Button>
+              </Link>
+            </View>
+
+            {/* Optional Terms text */}
+            <Text className="mt-8 text-center text-xs text-slate-400">
+              By continuing, you agree to our Terms & Privacy Policy.
+            </Text>
+          </View>
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+}
