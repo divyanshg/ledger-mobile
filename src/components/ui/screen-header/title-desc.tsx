@@ -22,13 +22,14 @@ export const TitleDesc = ({ title, desc, headerType, darkMode }: Props) => {
       {title.length > 0 && (
         <View className="flex-col items-start justify-start gap-y-[6px]">
           <Text
-            className={cn('text-[26px] font-bold text-start', titleColor)}
+            size="xl"
+            className={cn('font-bold text-start', titleColor)}
             numberOfLines={2}
           >
             {title}
           </Text>
           {desc ? (
-            <Text className={cn('text-start text-[15px]', titleColor)}>
+            <Text size="md" className={cn('text-start', titleColor)}>
               {desc}
             </Text>
           ) : null}

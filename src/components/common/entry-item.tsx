@@ -1,15 +1,28 @@
 /* eslint-disable max-lines-per-function */
 import { format } from 'date-fns';
 import { Link } from 'expo-router';
+import { Paperclip } from 'lucide-react-native';
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 
 import { type LedgerEntry } from '@/api/ledger';
-import { useRoles } from '@/lib/providers/roles-provider';
-import { formatAmount } from '@/lib/utils';
+import { formatAmount, formatAmountFull } from '@/lib/utils';
 
 import RoleGate from '../role-gate';
-import { colors } from '../ui';
+import { Text } from '../ui';
+
+// Helper function to keep your JSX clean
+const getDynamicFontSize = (
+  text: string,
+  defaultSize: number,
+  mediumSize: number,
+  smallSize: number
+) => {
+  const len = text.length;
+  if (len > 12) return smallSize;
+  if (len > 10) return mediumSize;
+  return defaultSize;
+};
 
 function EntryItem({
   entry,
@@ -18,9 +31,7 @@ function EntryItem({
   entry: LedgerEntry;
   clickable: boolean;
 }) {
-  const { roles } = useRoles();
   const shouldFlash = clickable && !entry?.isApproved;
-
   const flashAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -44,57 +55,116 @@ function EntryItem({
     }
   }, [flashAnim, shouldFlash]);
 
-  const backgroundColor = shouldFlash
-    ? flashAnim.interpolate({
-        inputRange: [0, 1],
-        outputRange: ['#ffffff', '#fff6cc'], // white ↔ light yellow flash
-      })
-    : '#ffffff';
+  if (!entry) return null;
 
-  if (!entry) return;
+  const creditBackgroundColor = shouldFlash
+    ? flashAnim.interpolate({
+      inputRange: [0, 1],
+      outputRange: ['#e4f7f1', '#fff6cc'], // light green ↔ light yellow flash
+    })
+    : '#e4f7f1';
+
+  const debitBackgroundColor = shouldFlash
+    ? flashAnim.interpolate({
+      inputRange: [0, 1],
+      outputRange: ['#fce8e8', '#fff6cc'], // light red ↔ light yellow flash
+    })
+    : '#fce8e8';
+
+  const hasAttachment =
+    entry.attachments?.length && entry.attachments.length > 0;
+
+  // Pre-calculate formatted amounts to avoid running the function multiple times
+  const formattedCredit = formatAmountFull(entry.credit);
+  const formattedDebit = formatAmountFull(entry.debit);
+  const formattedBalance = formatAmountFull(entry.balance);
 
   const content = (
     <Animated.View style={[styles.container]}>
       <View style={styles.leftSection}>
-        <Text style={styles.dateText}>
-          {format(new Date(entry.createdAt), 'dd MMM yyyy · hh:mm a')}
-        </Text>
+        <View className="">
+          <View className="flex flex-row items-center justify-start gap-x-1">
+            <Text size="sm" style={styles.dateText}>
+              {format(new Date(entry.createdAt), 'hh:mm a')}
+            </Text>
+            {entry.stage === 'C' && (
+              <View className="w-4 rounded bg-blue-50 px-0.5 text-center">
+                <Text
+                  size="xs"
+                  className="text-center font-medium text-blue-700"
+                >
+                  F
+                </Text>
+              </View>
+            )}
+            {hasAttachment && (
+              <View className="flex flex-row items-center gap-x-1 rounded-md text-center">
+                <Text>⋅</Text> <Paperclip size={10} />
+              </View>
+            )}
+          </View>
+        </View>
 
-        <Text style={styles.descriptionText}>{entry.description ?? ''}</Text>
-      </View>
-
-      <Animated.View style={[styles.rightSection, { backgroundColor }]}>
-        <Animated.View
-          style={[
-            styles.amountBox,
-            {
-              backgroundColor:
-                backgroundColor === '#ffffff'
-                  ? colors.brand['dark-gray']
-                  : (backgroundColor as never),
-            },
-          ]}
-        >
-          <Text style={[styles.amountText, { color: '#059669' }]}>
-            <RoleGate allowRoles={['ADMIN']}>
-              {formatAmount(entry.credit, 'currency', 0)}
-            </RoleGate>
-            <RoleGate allowRoles={['USER']}>
-              {formatAmount(entry.debit, 'currency', 0)}
-            </RoleGate>
-          </Text>
-        </Animated.View>
-        <View style={[styles.amountBox]}>
-          <Text style={[styles.amountText, { color: '#dc2626' }]}>
-            <RoleGate allowRoles={['ADMIN']}>
-              {formatAmount(entry.debit, 'currency', 0)}
-            </RoleGate>
-            <RoleGate allowRoles={['USER']}>
-              {formatAmount(entry.credit, 'currency', 0)}
-            </RoleGate>
+        {/* Dynamic Balance Display */}
+        <View className="mt-2 self-start rounded-sm bg-blue-50 p-1">
+          <Text
+            className="font-medium text-blue-500"
+            style={{
+              fontSize: getDynamicFontSize(formattedBalance, 12, 11, 10),
+            }} // 12 is equivalent to Tailwind's text-xs
+          >
+            Bal: {formattedBalance}
           </Text>
         </View>
-      </Animated.View>
+
+        <Text
+          numberOfLines={2}
+          ellipsizeMode="tail"
+          style={styles.descriptionText}
+        >
+          {entry.description ?? ''}
+        </Text>
+      </View>
+
+      <View style={[styles.rightSection]}>
+        {/* Credit Section */}
+        <Animated.View
+          style={[styles.amountBox, { backgroundColor: creditBackgroundColor }]}
+        >
+          <RoleGate allowRoles={['ADMIN', 'USER']}>
+            <Text
+              style={[
+                styles.amountText,
+                {
+                  color: '#059669',
+                  fontSize: getDynamicFontSize(formattedCredit, 15, 13, 12),
+                },
+              ]}
+            >
+              {formattedCredit}
+            </Text>
+          </RoleGate>
+        </Animated.View>
+
+        {/* Debit Section */}
+        <Animated.View
+          style={[styles.amountBox, { backgroundColor: debitBackgroundColor }]}
+        >
+          <RoleGate allowRoles={['ADMIN', 'USER']}>
+            <Text
+              style={[
+                styles.amountText,
+                {
+                  color: '#dc2626',
+                  fontSize: getDynamicFontSize(formattedDebit, 15, 13, 12),
+                },
+              ]}
+            >
+              {formattedDebit}
+            </Text>
+          </RoleGate>
+        </Animated.View>
+      </View>
     </Animated.View>
   );
 
@@ -104,12 +174,11 @@ function EntryItem({
         pathname: '/entries/[entry]',
         params: { entry: JSON.stringify(entry) } as any,
       }}
-      style={{ marginBottom: 8 }}
     >
       {content}
     </Link>
   ) : (
-    <View style={{ marginBottom: 8 }}>{content}</View>
+    <View>{content}</View>
   );
 }
 
@@ -118,15 +187,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderRadius: 8,
-    borderWidth: 1,
+    borderBottomWidth: 1,
     borderColor: '#e5e7eb',
     backgroundColor: '#fff',
   },
   leftSection: {
     width: '50%',
-    paddingVertical: 16,
-    paddingLeft: 16,
+    paddingVertical: 8,
+    paddingLeft: 10,
   },
   rightSection: {
     flexDirection: 'row',
@@ -142,19 +210,19 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: 12,
-    fontWeight: '500',
+    fontWeight: '600',
     color: '#374151',
   },
   descriptionText: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 14,
+    fontWeight: '700',
     color: '#111827',
     textTransform: 'capitalize',
     marginTop: 4,
   },
   amountText: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
   },
 });
 

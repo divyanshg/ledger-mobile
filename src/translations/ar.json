@@ -6,10 +6,10 @@
     "about": "حول التطبيق ",
     "app_name": "اسم التطبيق",
     "arabic": "عربي",
-    "hindi": "الهندية",
     "english": "إنجليزي",
     "generale": "عام",
     "github": "جيثب",
+    "hindi": "الهندية",
     "language": "لغة",
     "links": "الروابط",
     "logout": "تسجيل خروج",
@@ -30,6 +30,6 @@
     "version": "إصدار",
     "website": "موقع الكتروني"
   },
-  "welcome": "test arabic",
-  "tagline": "دعونا نستثمر الذهب للمستقبل"
+  "tagline": "دعونا نستثمر الذهب للمستقبل",
+  "welcome": "test arabic"
 }

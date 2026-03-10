@@ -55,6 +55,9 @@ export interface User {
   referralCode?: {
     code: string;
   };
+  authIds: { identifier: string }[];
+  profilePictureKey?: string | null;
+  profilePictureUrl?: string | null;
 }
 
 export enum TransactionTypeEnum {

@@ -9,7 +9,7 @@ export default function Splashscreen() {
       */}
       <View className="items-center gap-y-3">
         <Text className="text-5xl font-bold tracking-tight text-white">
-          Glassy<Text className="text-blue-400">Book</Text>
+          Right<Text className="text-orange-500">Khata</Text>
         </Text>
         <Text className="text-lg font-medium uppercase tracking-widest text-slate-400">
           Business Management

@@ -6,6 +6,7 @@ import { useGetAccountById } from '@/api/accounts';
 import { useCreateTxn, useGetTxns } from '@/api/ledger';
 import { showErrorMessage } from '@/components/ui';
 import { useRoles } from '@/lib/providers/roles-provider';
+import { getAccountDisplayName } from '@/lib/utils/account-name';
 
 export function useAccountDetails() {
   const { roles } = useRoles();
@@ -51,9 +52,7 @@ export function useAccountDetails() {
   };
 
   const getUserName = (account: any) => {
-    if (!account) return '';
-    const user = account[userKey];
-    return `${user.firstName} ${user.middleName ?? ''} ${user.lastName}`.trim();
+    return getAccountDisplayName(account, userKey);
   };
 
   return {

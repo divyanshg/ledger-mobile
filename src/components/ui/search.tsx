@@ -12,7 +12,7 @@ export default function SearchInput({
 }) {
   return (
     <TextInput
-      className="flex-1 rounded-lg border border-gray-200 bg-white p-3 pb-4 drop-shadow-sm"
+      className="flex-1 rounded-lg border border-gray-200 bg-gray-200 p-3 pb-4 drop-shadow-sm"
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}

@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { type BaseTransaction } from '@/api/ledger';
 
 import HistoryItem from '../common/history-item';
-import { EmptyList, Text } from '../ui';
+import { EmptyList } from '../ui';
 
 export default function ChangeHistory({
   history,
@@ -14,7 +14,7 @@ export default function ChangeHistory({
 }) {
   return (
     <View className="flex-1">
-      <Text className="my-3 text-lg font-bold">Change History</Text>
+      {/* <Text className="my-3 text-lg font-bold">Change History</Text> */}
       <View className="flex-1">
         <FlashList
           data={history}

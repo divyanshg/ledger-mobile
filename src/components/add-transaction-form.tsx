@@ -1,21 +1,45 @@
+/* eslint-disable max-lines-per-function */
 import { zodResolver } from '@hookform/resolvers/zod';
 import { IndianRupee } from 'lucide-react-native';
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { ScrollView, TextInput, View } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { TextInput, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { toast } from 'sonner-native';
 import { z } from 'zod';
 
+import { useGetAccountById } from '@/api/accounts';
 import { useCreateTxn } from '@/api/ledger';
-import { Button, Select, Text } from '@/components/ui';
+import {
+  type Attachment,
+  FILE_CONSTRAINTS,
+  type LocalAttachment,
+} from '@/api/upload';
+import {
+  AttachmentList,
+  AttachmentPicker,
+  AttachmentViewer,
+  useAttachments,
+} from '@/components/attachments';
+import { Button, Checkbox, Select, Text } from '@/components/ui';
+import { useSendTransactionSMS } from '@/lib/hooks';
+import { extractPhoneFromAuthIds } from '@/lib/utils';
 import { TransactionTypeEnum } from '@/types';
+
+import Premium from './premium';
 
 const formSchema = z
   .object({
     type: z.string(),
-    billType: z.string(),
-    amount: z.number().min(0.01, 'Amount must be greater than 0'),
+    billType: z.string().optional(),
+    moveToFinal: z.boolean().optional(),
+    // Allow string during input, transform to number for submission
+    amount: z
+      .union([z.string(), z.number()])
+      .transform((val) => Number(val))
+      .refine((val) => !isNaN(val) && val > 0, {
+        message: 'Amount must be greater than 0',
+      }),
     description: z.string().min(1, 'Description is required'),
     accountId: z.string().min(1, 'Account id is required'),
     paymentMode: z.string().optional().nullable(),
@@ -32,7 +56,7 @@ const formSchema = z
       path: ['paymentMode'],
     }
   );
-// eslint-disable-next-line max-lines-per-function
+
 function AddTransactionForm({
   txnType,
   color,
@@ -43,69 +67,166 @@ function AddTransactionForm({
   accountId: string;
 }) {
   const { mutateAsync: createTransaction, isPending } = useCreateTxn();
+  const {
+    isSMSAvailable,
+    isDirectSmsAvailable,
+    hasPermission,
+    sendTransactionSMS,
+    requestPermission,
+    isLoading: isSMSLoading,
+  } = useSendTransactionSMS();
+
+  const { data: accountData } = useGetAccountById({
+    variables: { id: accountId },
+  });
+
+  const phoneNumber = useMemo(() => {
+    return extractPhoneFromAuthIds(accountData?.data?.user?.authIds);
+  }, [accountData?.data?.user?.authIds]);
+
+  const canSendSMS = isSMSAvailable && !isSMSLoading && phoneNumber !== null;
+  const needsPermission = isDirectSmsAvailable && !hasPermission;
+  const [sendSMSEnabled, setSendSMSEnabled] = useState(false);
+
+  const {
+    attachments,
+    isUploading,
+    hasErrors,
+    pickImage,
+    pickDocument,
+    removeAttachment,
+    retryUpload,
+    getUploadedAttachments,
+    getTotalCount,
+  } = useAttachments({ accountId });
+
+  const [viewingAttachment, setViewingAttachment] = useState<
+    LocalAttachment | Attachment | null
+  >(null);
 
   const { control, handleSubmit, watch } = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       type: TransactionTypeEnum[txnType],
-      billType: '',
-      amount: 0,
+      billType: 'FINAL',
+      moveToFinal: false,
+      amount: '', // Default to empty string so placeholder shows cleanly
       description: '',
-      paymentMode: '',
+      paymentMode: 'CASH',
       accountId,
     },
   });
 
   const amountValue = watch('amount');
+  const billType = watch('billType');
+
+  // Safely parse for UI rendering logic
+  const parsedAmount = Number(amountValue);
 
   const onSubmit = async (data: any) => {
-    toast.promise(createTransaction(data), {
-      success: (_) => 'Transaction added',
-      error: (err: any) =>
-        err.response.data.message ?? 'Failed to add transaction',
-      loading: 'Adding transaction...',
-    });
+    if (isUploading) {
+      toast.error('Please wait for file uploads to complete');
+      return;
+    }
+    if (hasErrors) {
+      toast.error('Some files failed to upload. Please retry or remove them.');
+      return;
+    }
+
+    const uploadedAttachments = getUploadedAttachments();
+
+    toast.promise(
+      createTransaction({
+        ...data,
+        attachments:
+          uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
+      }).then(async (result) => {
+        if (sendSMSEnabled && phoneNumber) {
+          await sendTransactionSMS(phoneNumber, {
+            type: data.type as 'PURCHASE' | 'PAYMENT',
+            amount: data.amount,
+            description: data.description,
+          });
+        }
+        return result;
+      }),
+      {
+        success: (_) => 'Transaction added',
+        error: (err: any) =>
+          err.response?.data?.message ?? 'Failed to add transaction',
+        loading: 'Adding transaction...',
+      }
+    );
   };
+
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior="padding"
-      keyboardVerticalOffset={10}
+    <KeyboardAwareScrollView
+      style={{ flex: 1, backgroundColor: '#ffffff' }}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ flexGrow: 1 }}
+      showsVerticalScrollIndicator={false}
     >
-      <ScrollView
-        className="flex-1"
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ flexGrow: 1 }}
-      >
-        <View className="flex-1 p-4 pb-0">
-          {/* Amount Field */}
-          <Controller
-            control={control}
-            name="amount"
-            render={({ field: { onChange, value } }) => (
-              <View
-                className="shadow-xs group flex flex-row items-center justify-start gap-x-2 rounded-xl border bg-white px-4"
-                style={{ borderColor: color }}
-              >
-                <IndianRupee color={color} />
+      <View className="flex-1 pb-0">
+        {/* KHATABOOK STYLE AMOUNT FIELD */}
+        <Controller
+          control={control}
+          name="amount"
+          render={({ field: { onChange, value } }) => (
+            <View className="mb-4 flex flex-col items-center justify-center bg-gray-50 px-4 py-10">
+              <View className="flex flex-row items-center justify-center">
+                <IndianRupee color={color} size={36} strokeWidth={2.5} />
                 <TextInput
-                  className="h-14 flex-1 bg-white py-2"
-                  placeholder="Enter amount"
-                  keyboardType="numeric"
-                  value={value ? String(value) : ''}
-                  onChangeText={(text) => onChange(Number(text))}
+                  className="ml-2 h-20 text-6xl font-bold tracking-tight"
+                  style={{ color: color, minWidth: 100 }}
+                  placeholder="0"
+                  placeholderTextColor="#D1D5DB"
+                  keyboardType="decimal-pad"
+                  autoFocus={true}
+                  value={
+                    value !== undefined && value !== null ? String(value) : ''
+                  }
+                  onChangeText={(text) => {
+                    // Allow digits and exactly one decimal point
+                    const formatted = text
+                      .replace(/[^0-9.]/g, '')
+                      .replace(/(\..*?)\..*/g, '$1');
+                    onChange(formatted);
+                  }}
                 />
               </View>
-            )}
-          />
-          {amountValue > 0 && (
-            <>
-              {/* Bill Type Dropdown */}
+            </View>
+          )}
+        />
+
+        {parsedAmount > 0 && (
+          <View className="px-5">
+            {/* Description Field */}
+            <Controller
+              control={control}
+              name="description"
+              render={({ field: { onChange, value } }) => (
+                <View className="mb-4">
+                  <Text className="mb-2 text-sm font-medium text-gray-500">
+                    Details (Item Name, Bill No)
+                  </Text>
+                  <TextInput
+                    className="min-h-[56px] rounded-xl bg-gray-50 px-4 py-3 text-base text-gray-900"
+                    placeholder="Enter Details"
+                    placeholderTextColor="#9CA3AF"
+                    multiline
+                    value={value}
+                    onChangeText={onChange}
+                  />
+                </View>
+              )}
+            />
+
+            <Premium>
               <Controller
                 control={control}
                 name="billType"
                 render={({ field: { onChange, value } }) => (
-                  <View className="mt-4">
+                  <View className="mb-4">
                     <Select
                       label="Bill Type"
                       options={[
@@ -115,18 +236,37 @@ function AddTransactionForm({
                       ]}
                       value={value}
                       onSelect={(v) => onChange(v)}
-                      className="h-14 border border-gray-300 bg-white"
+                      className="h-14 rounded-xl border-0 bg-gray-50"
                     />
                   </View>
                 )}
               />
-              {txnType == TransactionTypeEnum.PAYMENT && (
-                // Payment Mode Dropdown
+
+              {billType !== 'FINAL' && (
+                <Controller
+                  control={control}
+                  name="moveToFinal"
+                  render={({ field: { onChange, value } }) => (
+                    <View className="mb-4 flex flex-row items-center justify-between rounded-xl bg-gray-50 p-4">
+                      <Text className="text-base text-gray-800">
+                        Move to final?
+                      </Text>
+                      <Checkbox
+                        checked={value}
+                        onChange={(v) => onChange(v)}
+                        accessibilityLabel="Move to final?"
+                      />
+                    </View>
+                  )}
+                />
+              )}
+
+              {txnType === TransactionTypeEnum.PAYMENT && (
                 <Controller
                   control={control}
                   name="paymentMode"
                   render={({ field: { onChange, value } }) => (
-                    <View className="mt-4">
+                    <View className="mb-4">
                       <Select
                         label="Payment Mode"
                         options={[
@@ -135,47 +275,94 @@ function AddTransactionForm({
                         ]}
                         value={value}
                         onSelect={(v) => onChange(v)}
-                        className="h-14 border border-gray-300 bg-white"
+                        className="h-14 rounded-xl border-0 bg-gray-50"
                       />
                     </View>
                   )}
                 />
               )}
-              {/* Description Text Area */}
-              <Controller
-                control={control}
-                name="description"
-                render={({ field: { onChange, value } }) => (
-                  <View>
-                    <Text>Description</Text>
-                    <TextInput
-                      className="mt-4 min-h-14 rounded-xl border border-gray-300 bg-white p-2"
-                      placeholder="Enter Description"
-                      multiline
-                      numberOfLines={4}
-                      value={value}
-                      onChangeText={onChange}
+            </Premium>
+
+            {/* Attachments Section */}
+            <View className="mb-6 mt-2">
+              <Text className="mb-3 text-sm font-medium text-gray-500">
+                Attach Bills / Receipts
+              </Text>
+              <AttachmentList
+                localAttachments={attachments}
+                onRemoveLocal={removeAttachment}
+                onRetry={retryUpload}
+                onPress={setViewingAttachment}
+                maxFiles={FILE_CONSTRAINTS.MAX_FILES_PER_TRANSACTION}
+              />
+              <AttachmentPicker
+                onPickImage={pickImage}
+                onPickDocument={pickDocument}
+                disabled={isPending}
+                remainingSlots={
+                  FILE_CONSTRAINTS.MAX_FILES_PER_TRANSACTION - getTotalCount()
+                }
+              />
+            </View>
+
+            {/* SMS Notification Toggle */}
+            {canSendSMS && (
+              <View className="mb-6 rounded-xl border border-gray-100 bg-gray-50 p-4">
+                <View className="flex flex-row items-center justify-between">
+                  <Text className="text-base text-gray-800">
+                    Send free SMS to customer
+                  </Text>
+                  <Checkbox
+                    checked={sendSMSEnabled}
+                    onChange={setSendSMSEnabled}
+                    accessibilityLabel="Send SMS notification"
+                  />
+                </View>
+                {needsPermission && sendSMSEnabled && (
+                  <View className="mt-3 flex flex-row items-center justify-between border-t border-gray-200 pt-3">
+                    <Text className="flex-1 pr-2 text-xs text-gray-500">
+                      Requires SMS permission for automatic sending.
+                    </Text>
+                    <Button
+                      label="Allow"
+                      variant="ghost"
+                      className="h-8 px-2"
+                      textClassName="text-sm text-blue-600 font-bold"
+                      onPress={requestPermission}
                     />
                   </View>
                 )}
-              />
-            </>
-          )}
-          {/* Spacer to push button down */}
-          <View style={{ height: 100 }} />
-        </View>
-      </ScrollView>
-      <View className="w-full border-t border-gray-200 bg-white p-4 pb-6">
-        <Button
-          label="Save"
-          className="h-14 rounded-xl"
-          style={{ backgroundColor: color }}
-          textClassName="font-bold text-xl"
-          onPress={handleSubmit(onSubmit)}
-          disabled={isPending}
-        />
+              </View>
+            )}
+          </View>
+        )}
+
+        {/* Spacer to push button down */}
+        <View style={{ height: 120 }} />
       </View>
-    </KeyboardAvoidingView>
+
+      {/* Fixed Bottom Save Button */}
+      {parsedAmount > 0 && (
+        <View className="absolute bottom-0 w-full border-t border-gray-100 bg-white p-4 pb-8 shadow-md">
+          <Button
+            label={isUploading ? 'Uploading files...' : 'Save'}
+            className="h-14 rounded-xl"
+            style={{ backgroundColor: color }}
+            textClassName="font-bold text-xl text-white"
+            onPress={handleSubmit(onSubmit)}
+            disabled={isPending || isUploading}
+            loading={isPending}
+          />
+        </View>
+      )}
+
+      {/* Attachment Viewer Modal */}
+      <AttachmentViewer
+        attachment={viewingAttachment}
+        visible={viewingAttachment !== null}
+        onClose={() => setViewingAttachment(null)}
+      />
+    </KeyboardAwareScrollView>
   );
 }
 

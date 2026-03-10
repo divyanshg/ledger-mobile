@@ -25,9 +25,9 @@ export default function Login() {
               />
             </View>
 
-            <View className="items-center">
+            <View className="items-center gap-y-4">
               <Text className="text-4xl font-bold tracking-tight text-white">
-                GlassyBook
+                RightKhata
               </Text>
               <Text className="mt-2 text-lg font-medium text-white/80">
                 Seamless Business Finance

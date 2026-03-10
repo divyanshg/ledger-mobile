@@ -1,5 +1,10 @@
 import { Stack, Tabs } from 'expo-router';
-import { LayoutDashboard, PackageOpen, ShoppingBag } from 'lucide-react-native';
+import {
+  HandCoins,
+  LayoutDashboard,
+  PackageOpen,
+  ShoppingBag,
+} from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import RoleGate from '@/components/role-gate';
@@ -48,6 +53,13 @@ export default function TabLayout() {
               tabBarIcon: ({ color }) => (
                 <ShoppingBag color={color} size={28} />
               ),
+            }}
+          />
+          <Tabs.Screen
+            name="committees"
+            options={{
+              title: 'Committees',
+              tabBarIcon: ({ color }) => <HandCoins color={color} size={28} />,
             }}
           />
         </Tabs>

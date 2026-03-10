@@ -6,10 +6,10 @@
     "about": "About",
     "app_name": "App Name",
     "arabic": "Arabic",
-    "hindi": "Hindi",
     "english": "English",
     "generale": "General",
     "github": "Github",
+    "hindi": "Hindi",
     "language": "Language",
     "links": "Links",
     "logout": "Logout",
@@ -30,6 +30,6 @@
     "version": "Version",
     "website": "Website"
   },
-  "welcome": "Welcome to obytes app site",
-  "tagline": "Lets invest gold for future"
+  "tagline": "Lets invest gold for future",
+  "welcome": "Welcome to obytes app site"
 }

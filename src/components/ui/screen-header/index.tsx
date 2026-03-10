@@ -46,7 +46,7 @@ export default function ScreenHeader({
           />
         </View>
       )}
-      <View className="flex flex-row items-center justify-between">
+      <View className="flex-1 flex-row items-center justify-between">
         <TitleDesc
           title={title}
           desc={desc}

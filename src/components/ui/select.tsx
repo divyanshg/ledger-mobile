@@ -8,10 +8,10 @@ import { useColorScheme } from 'nativewind';
 import * as React from 'react';
 import type { FieldValues } from 'react-hook-form';
 import { useController } from 'react-hook-form';
-import { Keyboard, Platform, View } from 'react-native';
+import { Keyboard, Platform, TouchableOpacity, View } from 'react-native';
 import { Pressable, type PressableProps } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
 import { tv } from 'tailwind-variants';
 
 import colors from '@/components/ui/colors';
@@ -65,6 +65,7 @@ type OptionsProps = {
   onSelect: (option: OptionType) => void;
   value?: string | number;
   testID?: string;
+  onClose?: () => void;
 };
 
 function keyExtractor(item: OptionType) {
@@ -72,8 +73,9 @@ function keyExtractor(item: OptionType) {
 }
 
 export const Options = React.forwardRef<BottomSheetModal, OptionsProps>(
-  ({ options, onSelect, value, testID }, ref) => {
-    const height = options.length * 70 + 100;
+  ({ options, onSelect, value, testID, onClose }, ref) => {
+    // Increased height calculation to accommodate larger items + button + header
+    const height = options.length * 60 + 200;
     const snapPoints = React.useMemo(() => [height], [height]);
     const { colorScheme } = useColorScheme();
     const isDark = colorScheme === 'dark';
@@ -100,13 +102,35 @@ export const Options = React.forwardRef<BottomSheetModal, OptionsProps>(
           backgroundColor: isDark ? colors.neutral[800] : colors.white,
         }}
       >
-        <List
-          data={options}
-          keyExtractor={keyExtractor}
-          renderItem={renderSelectItem}
-          testID={testID ? `${testID}-modal` : undefined}
-          estimatedItemSize={52}
-        />
+        <View className="flex-1 px-4 pt-2">
+          {/* Header */}
+          <Text className="mb-4 text-xl font-bold text-black dark:text-white">
+            Select report duration
+          </Text>
+
+          {/* List */}
+          <View className="flex-1">
+            <List
+              data={options}
+              keyExtractor={keyExtractor}
+              renderItem={renderSelectItem}
+              testID={testID ? `${testID}-modal` : undefined}
+              estimatedItemSize={60}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ paddingBottom: 20 }}
+            />
+          </View>
+
+          {/* Fixed Bottom Button */}
+          <View className="pb-8 pt-4">
+            <TouchableOpacity
+              onPress={onClose}
+              className="items-center justify-center rounded-xl bg-[#0056D2] py-4 active:opacity-90"
+            >
+              <Text className="text-lg font-bold text-white">CONFIRM</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
       </Modal>
     );
   }
@@ -123,11 +147,20 @@ const Option = React.memo(
   }) => {
     return (
       <Pressable
-        className="flex-row items-center border-b border-neutral-300 bg-white px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800"
+        className="flex-row items-center justify-between py-4 active:bg-neutral-50 dark:active:bg-neutral-800"
         {...props}
       >
-        <Text className="flex-1 dark:text-neutral-100 ">{label}</Text>
-        {selected && <Check />}
+        <Text
+          className={cn(
+            'text-lg font-normal',
+            selected
+              ? 'text-[#0056D2] dark:text-[#0056D2]'
+              : 'text-neutral-600 dark:text-neutral-300'
+          )}
+        >
+          {label}
+        </Text>
+        {selected ? <RadioChecked /> : <RadioUnchecked />}
       </Pressable>
     );
   }
@@ -165,9 +198,10 @@ export const Select = (props: SelectProps) => {
   const onSelectOption = React.useCallback(
     (option: OptionType) => {
       onSelect?.(option.value);
-      modal.dismiss();
+      // Removed automatic dismissal to allow user to hit the Confirm button
+      // modal.dismiss();
     },
-    [modal, onSelect]
+    [onSelect]
   );
 
   const styles = React.useMemo(
@@ -226,6 +260,8 @@ export const Select = (props: SelectProps) => {
         ref={modal.ref}
         options={options}
         onSelect={onSelectOption}
+        value={value}
+        onClose={() => modal.dismiss()}
       />
     </>
   );
@@ -255,20 +291,24 @@ export function ControlledSelect<T extends FieldValues>(
   );
 }
 
-const Check = ({ ...props }: SvgProps) => (
-  <Svg
-    width={25}
-    height={24}
-    fill="none"
-    viewBox="0 0 25 24"
-    {...props}
-    className="stroke-black dark:stroke-white"
-  >
-    <Path
-      d="m20.256 6.75-10.5 10.5L4.506 12"
-      strokeWidth={2.438}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+// --- Radio Icons ---
+
+const RadioChecked = ({ ...props }: SvgProps) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
+    <Circle
+      cx={12}
+      cy={12}
+      r={10}
+      stroke="#0056D2"
+      strokeWidth={2}
+      fill="white"
     />
+    <Circle cx={12} cy={12} r={6} fill="#0056D2" />
+  </Svg>
+);
+
+const RadioUnchecked = ({ ...props }: SvgProps) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
+    <Circle cx={12} cy={12} r={10} stroke="#0056D2" strokeWidth={2} />
   </Svg>
 );

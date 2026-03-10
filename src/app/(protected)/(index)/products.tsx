@@ -1,95 +1,114 @@
 /* eslint-disable max-lines-per-function */
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs'; // Add this import
 import { Link, useRouter } from 'expo-router';
-import { ShoppingCart } from 'lucide-react-native';
-import React from 'react';
+import Fuse from 'fuse.js';
+import { Plus, ShoppingBag } from 'lucide-react-native';
+import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useGetProducts } from '@/api/products/use-get-products';
+import DashboardHeader from '@/components/dashboard/header';
 import ProductsTable from '@/components/products-table';
 import RoleGate from '@/components/role-gate';
-import { BaseView, Button, Text } from '@/components/ui';
-import ScreenHeader from '@/components/ui/screen-header';
+import { Text } from '@/components/ui';
+import { LoadingState } from '@/components/ui/loading-state';
+import SearchInput from '@/components/ui/search';
+import { formatAmount } from '@/lib';
 import { useCart } from '@/lib/stores';
 
 export default function Products() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const bottomTabBarHeight = useBottomTabBarHeight();
+  const [searchQuery, setSearchQuery] = useState('');
+
   const { data, error, isLoading, isRefetching, refetch } = useGetProducts();
   const { getTotalItems } = useCart();
   const totalItems = getTotalItems();
 
-  if (isLoading) {
-    return (
-      <BaseView>
-        <ScreenHeader title="Products" backBtnEnabled={false} />
-        <View className="flex-1 items-center justify-center">
-          <Text>Loading...</Text>
-        </View>
-      </BaseView>
-    );
-  }
+  if (isLoading) return <LoadingState message="Fetching inventory..." />;
 
-  if (error || !data) {
-    return (
-      <BaseView>
-        <ScreenHeader title="Products" backBtnEnabled={false} />
-        <View className="flex-1 items-center justify-center">
-          <Text>Error fetching products.</Text>
-        </View>
-      </BaseView>
-    );
-  }
+  const allProducts = data?.data || [];
+  const avgPrice =
+    allProducts.length > 0
+      ? formatAmount(
+        allProducts.reduce((sum, p) => sum + p.price, 0) / allProducts.length
+      )
+      : 0;
 
-  // Assuming APIResponse<Product[]> has a property `data` holding the array
-  const products = data.data || [];
+  const fuse = new Fuse(allProducts, {
+    keys: ['name', 'description'],
+    threshold: 0.3,
+    ignoreLocation: true,
+    isCaseSensitive: false,
+  });
+
+  const products = searchQuery.trim()
+    ? fuse.search(searchQuery).map((r) => r.item)
+    : allProducts;
 
   return (
-    <BaseView className="px-0">
-      <View className="px-4">
-        <ScreenHeader title="Your Products" backBtnEnabled={false} />
-      </View>
-      <View className="flex-1">
-        <ProductsTable
-          products={products}
-          refetch={refetch}
-          isRefetching={isRefetching}
+    <View className="h-screen w-full">
+      <View className="ios:pt-14 android:pt-[24px] h-auto bg-brand-blue px-[16px] pb-4">
+        <DashboardHeader
+          title="Store"
+          description="Browse and manage products"
         />
-      </View>
-      <RoleGate allowRoles={['ADMIN']}>
-        <View
-          className="border-t border-slate-200 bg-white p-4"
-          style={{ paddingBottom: insets.bottom + 48 }}
-        >
-          <Link href="/add-product" className="w-full" asChild>
-            <Button
-              label="Add Product"
-              className="h-14 w-full rounded-2xl bg-brand-blue"
-            />
-          </Link>
+        {/* Summary Card */}
+        <View className="flex min-h-[100px] flex-row items-center justify-between rounded-xl bg-white p-4">
+          <View className="flex-1 items-center">
+            <Text className="text-sm text-gray-500">Total</Text>
+            <Text className="text-2xl font-bold text-gray-900">
+              {allProducts.length}
+            </Text>
+          </View>
+          <View className="h-full border border-gray-200" />
+          <View className="flex-1 items-center">
+            <Text className="text-sm text-gray-500">Avg Price</Text>
+            <Text className="text-2xl font-bold text-blue-600">{avgPrice}</Text>
+          </View>
         </View>
-      </RoleGate>
+      </View>
+
+      <View className="flex-1 bg-brand-dark-gray pb-32">
+        <View className="flex flex-row items-center gap-x-4 p-4">
+          <View className="flex-1">
+            <SearchInput value={searchQuery} onChangeText={setSearchQuery} />
+          </View>
+          <RoleGate allowRoles={['ADMIN']}>
+            <Link href="/add-product" asChild>
+              <Pressable className="flex size-12 items-center justify-center rounded-xl bg-brand-blue">
+                <Plus size={24} className="text-white" />
+              </Pressable>
+            </Link>
+          </RoleGate>
+        </View>
+
+        <View className="mb-2 flex-1">
+          <ProductsTable
+            products={products}
+            refetch={refetch}
+            isRefetching={isRefetching}
+          />
+        </View>
+      </View>
+
+      {/* USER Cart FAB - Fixed Position */}
       <RoleGate allowRoles={['USER']}>
         {totalItems > 0 && (
           <Pressable
             onPress={() => router.push('/cart')}
-            className="absolute right-6 size-16 items-center justify-center rounded-full bg-brand-blue shadow-lg"
-            style={{
-              bottom: insets.bottom + 24,
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.3,
-              shadowRadius: 6,
-              elevation: 8,
-            }}
+            className="absolute right-5 flex-row items-center justify-center rounded-2xl bg-brand-blue p-4 shadow-xl"
+            style={{ bottom: bottomTabBarHeight + 16 }}
           >
-            <ShoppingCart size={28} color="white" />
-            <View className="absolute -right-1 -top-1 size-6 items-center justify-center rounded-full bg-red-500">
-              <Text className="text-xs font-bold text-white">{totalItems}</Text>
+            <ShoppingBag size={24} color="white" />
+            <View className="ml-2 items-center justify-center rounded-full bg-white px-2.5 py-1">
+              <Text className="text-xs font-black text-brand-blue">
+                {totalItems}
+              </Text>
             </View>
           </Pressable>
         )}
       </RoleGate>
-    </BaseView>
+    </View>
   );
 }

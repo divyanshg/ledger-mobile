@@ -14,14 +14,17 @@ const RolesContext = createContext<RolesContextType | undefined>(undefined);
 
 function RolesProvider({ children }: React.PropsWithChildren) {
   const { data, isLoading } = useGetProfile();
-  const { setUser } = useCurrentUser();
+  const { setUser, user } = useCurrentUser();
 
   // Adjust depending on your API shape
   const roles: string[] = useMemo(() => data?.data?.roles ?? [], [data]);
 
   useEffect(() => {
     if (data && !isLoading) {
-      setUser(data.data!);
+      setUser({
+        ...data.data!,
+        hasPassword: user?.hasPassword!,
+      });
     }
   }, [data, isLoading, setUser]);
 

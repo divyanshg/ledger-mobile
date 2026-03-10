@@ -36,6 +36,7 @@ const storage = _storage('cart-storage');
 
 export const useCart = create<CartState>()(
   persist(
+    // eslint-disable-next-line max-lines-per-function
     (set, get) => ({
       carts: {},
       addItem: (adminId, adminName, product) => {

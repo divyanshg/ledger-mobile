@@ -1,28 +1,18 @@
 /* eslint-disable max-lines-per-function */
 import { FlashList } from '@shopify/flash-list';
 import { format } from 'date-fns';
-import React from 'react';
-import { View } from 'react-native';
+import Fuse from 'fuse.js';
+import { Calendar, Hash, Package, User } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { type Order, useGetAllOrders } from '@/api/orders/use-get-all';
 import { useGetMyOrders } from '@/api/orders/use-get-my-orders';
-import { BaseView, Text } from '@/components/ui';
+import DashboardHeader from '@/components/dashboard/header';
+import { Text } from '@/components/ui';
 import { LoadingState } from '@/components/ui/loading-state';
-import ScreenHeader from '@/components/ui/screen-header';
+import SearchInput from '@/components/ui/search';
 import { useRoles } from '@/lib/providers/roles-provider';
-
-function getStatusColor(status: string) {
-  switch (status.toLowerCase()) {
-    case 'completed':
-      return 'bg-green-100 text-green-800';
-    case 'pending':
-      return 'bg-yellow-100 text-yellow-800';
-    case 'cancelled':
-      return 'bg-red-100 text-red-800';
-    default:
-      return 'bg-gray-100 text-gray-800';
-  }
-}
 
 function OrderItem({
   order,
@@ -32,7 +22,7 @@ function OrderItem({
   showUserDetails?: boolean;
 }) {
   const userName = order.user
-    ? `${order.user.firstName} ${order.user.middleName || ''} ${order.user.lastName || ''}`.trim()
+    ? `${order.user.firstName} ${order.user.lastName || ''}`.trim()
     : 'Unknown User';
 
   const totalAmount =
@@ -42,138 +32,182 @@ function OrderItem({
     ) || 0;
 
   return (
-    <View className="mb-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <View className="mb-2 flex-row items-center justify-between">
-        <Text className="text-sm text-gray-500">
-          Order #{order.id.slice(0, 8)}
-        </Text>
-        {/* <View
-          className={`rounded-full px-3 py-1 ${getStatusColor(order.status)}`}
-        >
-          <Text className="text-xs font-semibold uppercase">
-            {order.status}
-          </Text>
-        </View> */}
-      </View>
-
-      {showUserDetails && order.user && (
-        <View className="mb-3 rounded-md bg-gray-50 p-3">
-          <Text className="mb-1 text-xs text-gray-500">Customer</Text>
-          <Text className="text-base font-semibold text-gray-900">
-            {userName}
-          </Text>
-          <Text className="text-xs text-gray-600">{order.user.username}</Text>
-        </View>
-      )}
-
-      {order.orderItems && order.orderItems.length > 0 && (
-        <View className="mb-3 border-t border-gray-100 pt-3">
-          <Text className="mb-2 text-xs font-semibold text-gray-500">
-            ITEMS ({order.orderItems.length})
-          </Text>
-          {order.orderItems.map((item) => (
-            <View
-              key={item.id}
-              className="mb-2 flex-row items-center justify-between"
-            >
-              <View className="flex-1">
-                <Text className="text-sm font-medium text-gray-900">
-                  {item.product.name}
-                </Text>
-                <Text className="text-xs text-gray-500">
-                  Qty: {item.quantity}
-                </Text>
-              </View>
-              <Text className="text-sm font-semibold text-gray-900">
-                ₹{(item.product.price * item.quantity).toFixed(2)}
-              </Text>
-            </View>
-          ))}
-          <View className="mt-2 flex-row items-center justify-between border-t border-gray-200 pt-2">
-            <Text className="text-sm font-semibold text-gray-700">Total</Text>
-            <Text className="text-lg font-bold text-gray-900">
-              ₹{totalAmount.toFixed(2)}
+    <Pressable className="mb-4 overflow-hidden rounded-[14px] border border-gray-100 bg-white shadow-sm active:opacity-90">
+      <View className="p-4">
+        {/* Top Row: ID and Status */}
+        <View className="mb-4 flex-row items-center justify-between">
+          <View className="flex-row items-center rounded-full bg-slate-100 px-3 py-1">
+            <Hash size={12} color="#64748b" />
+            <Text className="ml-1 text-[11px] font-bold uppercase tracking-tighter text-slate-500">
+              {order.id.slice(0, 8)}
+            </Text>
+          </View>
+          <View className="rounded-full bg-emerald-50 px-3 py-1">
+            <Text className="text-[10px] font-black uppercase text-emerald-600">
+              {order.status || 'PROCESSED'}
             </Text>
           </View>
         </View>
-      )}
 
-      <View className="border-t border-gray-100 pt-3">
-        <Text className="mb-1 text-xs text-gray-500">Ordered on</Text>
-        <Text className="text-sm font-medium text-gray-900">
-          {format(new Date(order.createdAt), 'MMM dd, yyyy · hh:mm a')}
-        </Text>
+        {/* Customer Section (Admin Only) */}
+        {showUserDetails && (
+          <View className="mb-4 flex-row items-center rounded-2xl border border-orange-100 bg-orange-50/50 p-3">
+            <View className="size-10 items-center justify-center rounded-full bg-orange-100">
+              <User size={20} color="#f97316" />
+            </View>
+            <View className="ml-3 flex-1">
+              <Text className="text-xs font-bold text-orange-800">
+                {userName}
+              </Text>
+              {/* <Text className="text-[10px] text-orange-600/70">
+                @{order.user?.username}
+              </Text> */}
+            </View>
+            {/* <ChevronRight size={16} color="#f97316" /> */}
+          </View>
+        )}
+
+        {/* Items Preview */}
+        <View className="space-y-2">
+          {order.orderItems?.slice(0, 2).map((item) => (
+            <View
+              key={item.id}
+              className="flex-row items-center justify-between"
+            >
+              <View className="flex-1 flex-row items-center">
+                <View className="mr-2 size-2 rounded-full bg-blue-400" />
+                <Text
+                  className="text-sm font-semibold text-gray-700"
+                  numberOfLines={1}
+                >
+                  {item.product.name}
+                </Text>
+              </View>
+              <Text className="text-xs font-bold text-gray-400">
+                x{item.quantity}
+              </Text>
+            </View>
+          ))}
+          {order.orderItems && order.orderItems.length > 2 && (
+            <Text className="ml-4 text-[10px] font-bold text-blue-500">
+              + {order.orderItems.length - 2} more items
+            </Text>
+          )}
+        </View>
       </View>
-    </View>
+
+      {/* Footer: Date and Total Price */}
+      <View className="flex-row items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-3">
+        <View className="flex-row items-center">
+          <Calendar size={14} color="#94a3b8" />
+          <Text className="ml-1.5 text-[11px] font-bold text-slate-400">
+            {format(new Date(order.createdAt), 'MMM dd, yyyy')}
+          </Text>
+        </View>
+        <View className="items-end">
+          <Text className="text-[10px] font-bold uppercase text-slate-400">
+            Total Amount
+          </Text>
+          <Text className="text-lg font-black text-slate-900">
+            ₹{totalAmount.toLocaleString()}
+          </Text>
+        </View>
+      </View>
+    </Pressable>
   );
 }
 
 export default function Orders() {
   const { roles } = useRoles();
   const isAdmin = roles?.includes('ADMIN');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const {
-    data: adminData,
-    isLoading: adminLoading,
-    error: adminError,
-  } = useGetAllOrders({ enabled: isAdmin });
-  const {
-    data: userData,
-    isLoading: userLoading,
-    error: userError,
-  } = useGetMyOrders({ enabled: !isAdmin });
+  const { data: adminData, isLoading: adminLoading } = useGetAllOrders({
+    enabled: isAdmin,
+  });
+  const { data: userData, isLoading: userLoading } = useGetMyOrders({
+    enabled: !isAdmin,
+  });
 
-  const data = isAdmin ? adminData : userData;
+  const allOrders = (isAdmin ? adminData : userData) ?? [];
   const isLoading = isAdmin ? adminLoading : userLoading;
-  const error = isAdmin ? adminError : userError;
 
-  if (isLoading) {
-    return (
-      <BaseView>
-        <ScreenHeader title="Orders" backBtnEnabled={false} />
-        <LoadingState message="Loading orders..." />
-      </BaseView>
-    );
-  }
+  const fuse = useMemo(
+    () =>
+      new Fuse(allOrders, {
+        keys: ['id', 'status', 'user.firstName', 'user.lastName'],
+        threshold: 0.3,
+        ignoreLocation: true,
+        isCaseSensitive: false,
+      }),
+    [allOrders]
+  );
 
-  if (error || !data) {
-    return (
-      <BaseView>
-        <ScreenHeader title="Orders" backBtnEnabled={false} />
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-red-600">Error fetching orders.</Text>
-        </View>
-      </BaseView>
-    );
-  }
+  const data = useMemo(() => {
+    if (!searchQuery.trim()) return allOrders;
+    return fuse.search(searchQuery).map((r) => r.item);
+  }, [allOrders, searchQuery, fuse]);
+
+  if (isLoading) return <LoadingState message="Fetching orders..." />;
+
+  const processed = allOrders.filter((o) => o.status === 'PROCESSED').length;
+  const pending = allOrders.filter((o) => o.status !== 'PROCESSED').length;
 
   return (
-    <BaseView>
-      <ScreenHeader title="Orders" backBtnEnabled={false} />
-      <View className="mb-2 flex-row items-center justify-between">
-        <Text className="text-lg font-semibold text-gray-900">
-          {isAdmin ? 'All Orders' : 'Your Orders'}
-        </Text>
-        <Text className="text-sm text-gray-500">
-          {data.length} {data.length === 1 ? 'order' : 'orders'}
-        </Text>
+    <View className="h-screen w-full">
+      <View className="ios:pt-14 android:pt-[24px] h-auto bg-brand-blue px-[16px] pb-4">
+        <DashboardHeader title="Orders" description="Track and manage orders" />
+        {/* Summary Card */}
+        <View className="flex min-h-[100px] flex-row items-center justify-between rounded-xl bg-white p-4">
+          <View className="flex-1 items-center">
+            <Text className="text-sm text-gray-500">Total</Text>
+            <Text className="text-2xl font-bold text-gray-900">
+              {allOrders.length}
+            </Text>
+          </View>
+          <View className="h-full border border-gray-200" />
+          <View className="flex-1 items-center">
+            <Text className="text-sm text-gray-500">Processed</Text>
+            <Text className="text-2xl font-bold text-green-600">
+              {processed}
+            </Text>
+          </View>
+          <View className="h-full border border-gray-200" />
+          <View className="flex-1 items-center">
+            <Text className="text-sm text-gray-500">Pending</Text>
+            <Text className="text-2xl font-bold text-orange-500">
+              {pending}
+            </Text>
+          </View>
+        </View>
       </View>
-      <View className="mb-24 flex-1">
-        <FlashList
-          data={data}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <OrderItem order={item} showUserDetails={isAdmin} />
-          )}
-          estimatedItemSize={150}
-          ListEmptyComponent={
-            <View className="mt-20 items-center justify-center">
-              <Text className="text-gray-500">No orders found</Text>
-            </View>
-          }
-          showsVerticalScrollIndicator={false}
-        />
+
+      <View className="flex-1 bg-brand-dark-gray p-4 pb-32">
+        <View className="mb-4 h-14">
+          <SearchInput value={searchQuery} onChangeText={setSearchQuery} />
+        </View>
+
+        <View className="mb-2 flex-1">
+          <FlashList
+            data={data}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <OrderItem order={item} showUserDetails={isAdmin} />
+            )}
+            estimatedItemSize={180}
+            contentContainerStyle={{ paddingBottom: 100 }}
+            ListEmptyComponent={
+              <View className="mt-20 items-center justify-center">
+                <Package size={48} color="#cbd5e1" />
+                <Text className="mt-4 font-bold text-slate-400">
+                  {searchQuery ? 'No matching orders' : 'No orders placed yet'}
+                </Text>
+              </View>
+            }
+            showsVerticalScrollIndicator={false}
+          />
+        </View>
       </View>
-    </BaseView>
+    </View>
   );
 }

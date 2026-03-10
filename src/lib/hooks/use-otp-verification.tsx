@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import { Alert } from 'react-native';
 
 import { useLogin } from '@/api';
 import { useAuth } from '@/lib';
@@ -30,31 +29,19 @@ export const useOtpVerification = () => {
 
     loginUser(requestBody as any, {
       onSuccess: ({ data }) => {
-        const user_exists = Boolean(data?.user_exists);
-
-        switch (user_exists) {
-          case true: {
-            setUserExists(user_exists);
-
-            signIn({
-              access: data?.access_token!,
-              refresh: data?.refresh_token!,
-            });
-
-            if (data?.user) {
-              setUser(data?.user as any);
-            }
-            router.replace('/(protected)/(index)');
-            break;
-          }
-          case false: {
-            console.log('user not found', user_exists);
-            Alert.alert(
-              'User Not Found',
-              'No account associated with this phone number.'
-            );
-            break;
-          }
+        // OTP login is only for first-time users (no password set yet).
+        // After OTP verification, always redirect to setup-password.
+        setUserExists(Boolean(data?.user_exists));
+        setNewUser(true);
+        signIn({
+          access: data?.access_token!,
+          refresh: data?.refresh_token!,
+        });
+        if (data?.user) {
+          setUser({
+            ...(data?.user as any),
+            hasPassword: false,
+          });
         }
       },
     });

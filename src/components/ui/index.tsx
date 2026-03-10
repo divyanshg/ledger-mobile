@@ -7,6 +7,7 @@ export * from './checkbox';
 export { default as colors } from './colors';
 export * from './focus-aware-status-bar';
 export * from './image';
+export * from './image-viewer';
 export * from './input';
 export * from './list';
 export * from './modal';

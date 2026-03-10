@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { useForm } from 'react-hook-form';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { toast } from 'sonner-native';
 import { z } from 'zod';
 
@@ -68,42 +69,49 @@ export default function ResetPassword() {
   }, [register]);
 
   return (
-    <View className="flex h-full flex-col justify-between p-4">
-      <View className="gap-y-4">
-        <Text className="text-2xl font-bold">Reset Password</Text>
+    <KeyboardAwareScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ flexGrow: 1 }}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
+      <View className="flex h-full flex-col justify-between p-4">
+        <View className="gap-y-4">
+          <Text className="text-2xl font-bold">Reset Password</Text>
+          <View>
+            <Input
+              placeholder="New Password"
+              secureTextEntry
+              onChangeText={(text) => setValue('newPassword', text)}
+            />
+            {errors.newPassword && (
+              <Text className="text-brand-primary">
+                {errors.newPassword.message}
+              </Text>
+            )}
+            <Input
+              placeholder="Confirm New Password"
+              secureTextEntry
+              onChangeText={(text) => setValue('confirmNewPassword', text)}
+            />
+            {errors.confirmNewPassword && (
+              <Text className="text-brand-primary">
+                {errors.confirmNewPassword.message}
+              </Text>
+            )}
+          </View>
+        </View>
         <View>
-          <Input
-            placeholder="New Password"
-            secureTextEntry
-            onChangeText={(text) => setValue('newPassword', text)}
+          <Button
+            label="Save"
+            onPress={handleSubmit(onSubmit)}
+            loading={isPending}
+            disabled={isPending}
+            className="h-14 bg-brand-blue"
           />
-          {errors.newPassword && (
-            <Text className="text-brand-primary">
-              {errors.newPassword.message}
-            </Text>
-          )}
-          <Input
-            placeholder="Confirm New Password"
-            secureTextEntry
-            onChangeText={(text) => setValue('confirmNewPassword', text)}
-          />
-          {errors.confirmNewPassword && (
-            <Text className="text-brand-primary">
-              {errors.confirmNewPassword.message}
-            </Text>
-          )}
+          <LogoutBtn />
         </View>
       </View>
-      <View>
-        <Button
-          label="Save"
-          onPress={handleSubmit(onSubmit)}
-          loading={isPending}
-          disabled={isPending}
-          className="h-14 bg-brand-blue"
-        />
-        <LogoutBtn />
-      </View>
-    </View>
+    </KeyboardAwareScrollView>
   );
 }

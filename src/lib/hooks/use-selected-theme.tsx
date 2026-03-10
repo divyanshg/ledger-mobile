@@ -2,8 +2,6 @@ import { colorScheme, useColorScheme } from 'nativewind';
 import React from 'react';
 import { MMKV, useMMKVString } from 'react-native-mmkv';
 
-import { _storage } from '../storage';
-
 const SELECTED_THEME = 'SELECTED_THEME';
 const storage = new MMKV({
   id: 'theme-storage',

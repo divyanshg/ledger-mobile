@@ -1,7 +1,8 @@
-import { Button, Text } from '@/components/ui';
-import { useAuth } from '@/lib';
 import React from 'react';
 import { View } from 'react-native';
+
+import { Button, Text } from '@/components/ui';
+import { useAuth } from '@/lib';
 
 function Register() {
   const { signOut } = useAuth();

@@ -1,23 +1,34 @@
+/* eslint-disable max-lines-per-function */
+import { format } from 'date-fns';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
-import { toast } from 'sonner-native';
-
 import {
-  type LedgerEntry,
-  useApproveTxn,
-  useGetEntry,
-  useMoveTxn,
-} from '@/api/ledger';
-import EntryItem from '@/components/common/entry-item';
+  ChevronLeft,
+  CreditCard,
+  Edit2,
+  FileText,
+  MoreVertical,
+  Receipt,
+  Share2,
+  ShieldCheck,
+} from 'lucide-react-native';
+import React, { useCallback, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+} from 'react-native';
+
+import { type LedgerEntry, useGetEntry } from '@/api/ledger';
 import ChangeHistory from '@/components/entry-details/change-history';
 import EntryNotes from '@/components/entry-details/notes';
-import RoleGate from '@/components/role-gate';
-import { BaseView, Button, Text, View } from '@/components/ui';
-import ScreenHeader from '@/components/ui/screen-header';
-import { Tabs } from '@/components/ui/tabs';
+import { BaseView, Text, View } from '@/components/ui';
+import { formatAmount } from '@/lib/utils';
 
-// eslint-disable-next-line max-lines-per-function
 function EntryDetails() {
   const router = useRouter();
   const params = useLocalSearchParams<{ entry: string }>();
@@ -29,169 +40,271 @@ function EntryDetails() {
     isRefetching,
     isLoading,
   } = useGetEntry({
-    variables: {
-      accountId: initialEntry.accountId,
-      txnId: initialEntry.id,
-    },
+    variables: { accountId: initialEntry.accountId, txnId: initialEntry.id },
   });
 
   const entry = entryData || initialEntry;
-  const { mutateAsync, isPending } = useMoveTxn();
-  const { mutateAsync: approveTxn, isPending: isApproving } = useApproveTxn();
-
-  const tabs = [
-    {
-      key: 'history',
-      label: 'History',
-    },
-    {
-      key: 'notes',
-      label: 'Notes',
-    },
-  ];
+  const isCredit = Number(entry.credit) > 0;
   const [activeTab, setActiveTab] = useState('history');
 
-  const onRefresh = React.useCallback(() => {
-    refetch();
-  }, [refetch]);
+  const onRefresh = useCallback(() => refetch(), [refetch]);
 
-  function handleMove() {
-    toast.promise(
-      mutateAsync(
-        {
-          accountId: entry.accountId,
-          txnId: entry.id,
-        },
-        {
-          onSuccess: () => {
-            router.back();
-          },
-        }
-      ),
-      {
-        success: () => 'Entry has been moved',
-        error: (error: any) =>
-          error.response.data.message ?? 'Failed to move entry',
-        loading: 'Moving entry to final...',
-      }
-    );
-  }
+  const shareToWhatsApp = useCallback(async () => {
+    const amount = formatAmount(entry.credit || entry.debit, 'currency', 0);
+    const type = isCredit ? 'Credit' : 'Debit';
+    const date = format(new Date(entry.createdAt), 'dd MMM yyyy, hh:mm a');
+    const balance = formatAmount(initialEntry.balance, 'currency');
+    const status = entry.isApproved ? 'Approved' : 'Pending Approval';
 
-  function handleApprove() {
-    toast.promise(
-      approveTxn(
-        {
-          accountId: entry.accountId,
-          txnId: entry.id,
-        },
-        {
-          onSuccess: () => {
-            router.back();
-          },
-        }
-      ),
-      {
-        success: () => 'Entry has been approved',
-        error: (error: any) =>
-          error.response.data.message ?? 'Failed to approve entry',
-        loading: 'Approving entry...',
+    const message =
+      `*Transaction Details*\n\n` +
+      `💰 ${type}: ${amount}\n` +
+      `📅 Date: ${date}\n` +
+      `💳 Balance: ${balance}\n` +
+      `✅ Status: ${status}\n` +
+      `🧾 Bill Type: ${entry.billType || 'FINAL'}\n` +
+      `💵 Payment Mode: ${entry.paymentMode || 'CASH'}\n` +
+      (entry.description ? `📝 Description: ${entry.description}\n` : '');
+
+    const url = `whatsapp://send?text=${encodeURIComponent(message)}`;
+
+    try {
+      const canOpen = await Linking.canOpenURL(url);
+      if (canOpen) {
+        await Linking.openURL(url);
+      } else {
+        Alert.alert(
+          'WhatsApp Not Found',
+          'Please install WhatsApp to share this transaction.',
+          [{ text: 'OK' }]
+        );
       }
-    );
-  }
+    } catch {
+      Alert.alert('Error', 'Failed to open WhatsApp. Please try again.', [
+        { text: 'OK' },
+      ]);
+    }
+  }, [entry, isCredit, initialEntry.balance]);
 
   if (isLoading) {
     return (
-      <BaseView>
-        <ScreenHeader title="Entry details" />
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#3b82f6" />
-        </View>
+      <BaseView className="flex-1 items-center justify-center">
+        <ActivityIndicator size="large" color="#10b981" />
       </BaseView>
     );
   }
 
   return (
-    <BaseView>
-      <ScreenHeader title="Entry details" />
-      <ScrollView
+    <BaseView className="bg-white dark:bg-zinc-950">
+      {/* Header */}
+      <View className="flex-row items-center justify-between p-4 px-0">
+        <Pressable onPress={() => router.back()}>
+          <ChevronLeft size={28} color="#1f2937" />
+        </Pressable>
+        <Text className="text-xl font-bold text-gray-800">
+          Transaction Details
+        </Text>
+        <Pressable>
+          <MoreVertical size={24} color="#fff" />
+        </Pressable>
+      </View>
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1"
-        refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={onRefresh} />
-        }
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
       >
-        <View>
-          <View className="flex flex-row items-center justify-between">
-            <View className="w-1/2 flex-col gap-y-1 py-4 pl-4">
-              <Text className="text-md">ENTRIES</Text>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl refreshing={isRefetching} onRefresh={onRefresh} />
+          }
+        >
+          {/* Main Card */}
+          <View
+            className={`m-4 mx-0 overflow-hidden rounded-[12px] p-6 shadow-lg ${isCredit ? 'bg-[#10b981]' : 'bg-red-500'
+              }`}
+          >
+            <View className="flex-row items-start justify-between">
+              <View className="rounded-full bg-white/20 px-4 py-1.5">
+                <Text className="text-[10px] font-bold uppercase tracking-wider text-white">
+                  {entry.isApproved ? 'Approved' : 'Pending Approval'}
+                </Text>
+              </View>
+              <Pressable
+                className="rounded-full bg-white/20 p-3"
+                onPress={shareToWhatsApp}
+              >
+                <Share2 size={20} color="white" />
+              </Pressable>
             </View>
-            <View className="flex w-1/2 flex-row items-center">
-              <View className="flex w-1/2 flex-1 items-center justify-center">
-                <Text>CREDIT</Text>
-              </View>
-              <View className="flex w-1/2 items-center justify-center p-4">
-                <Text>DEBIT</Text>
-              </View>
+
+            <Text className="mt-4 text-5xl font-bold text-white">
+              {formatAmount(entry.credit || entry.debit, 'currency', 0)}
+            </Text>
+
+            <View className="mt-4 flex-row items-center">
+              <Text className="text-sm font-medium text-white/90">
+                📅 {format(new Date(entry.createdAt), 'dd MMM yyyy, hh:mm a')}
+              </Text>
+            </View>
+            <View className="mt-4 flex-row items-center self-start rounded bg-white/20 px-4 py-1.5">
+              <Text className="text-sm font-medium text-white/90">
+                Balance: {formatAmount(initialEntry.balance, 'currency')}
+              </Text>
             </View>
           </View>
-          <EntryItem entry={entry} clickable={false} />
-          <RoleGate allowRoles={['ADMIN']}>
-            {entry.editAllowed && (
-              <View className="flex flex-row items-center justify-between rounded-lg border border-gray-200 bg-white drop-shadow-md">
-                <View className="flex flex-1 items-center justify-center py-3">
-                  <Link
-                    href={{
-                      pathname: `/entries/[entry]/edit`,
-                      params: {
-                        entry: JSON.stringify(entry),
-                      },
-                    }}
-                    className="flex flex-row items-center justify-between"
-                  >
-                    <Text className="font-semibold text-brand-blue">
-                      Edit Entry
-                    </Text>
-                  </Link>
+
+          {/* Details Section */}
+          <View className="px-0">
+            <View className="mb-4 flex-row items-center justify-between">
+              <Text className="text-xs font-bold uppercase tracking-widest text-gray-500">
+                Details
+              </Text>
+              <Link
+                href={{
+                  pathname: `/entries/[entry]/edit`,
+                  params: { entry: JSON.stringify(entry) },
+                }}
+                asChild
+              >
+                <Pressable className="flex-row items-center rounded-full bg-[#fff5f0] px-4 py-1.5">
+                  <Edit2 size={14} color="#f97316" />
+                  <Text className="ml-2 text-sm font-bold text-[#f97316]">
+                    Edit
+                  </Text>
+                </Pressable>
+              </Link>
+            </View>
+
+            {/* Info Rows */}
+            <View className="gap-y-3">
+              <DetailRow>
+                <DetailRow.Icon>
+                  <Receipt size={20} color="#a855f7" />
+                </DetailRow.Icon>
+                <DetailRow.Label>Bill Type</DetailRow.Label>
+                <DetailRow.Value color="text-purple-600">
+                  {entry.billType || 'FINAL'}
+                </DetailRow.Value>
+              </DetailRow>
+
+              <DetailRow>
+                <DetailRow.Icon>
+                  <CreditCard size={20} color="#f97316" />
+                </DetailRow.Icon>
+                <DetailRow.Label>Payment Mode</DetailRow.Label>
+                <DetailRow.Value color="text-orange-600">
+                  {entry.paymentMode || 'CASH'}
+                </DetailRow.Value>
+              </DetailRow>
+
+              <DetailRow>
+                <DetailRow.Icon>
+                  <ShieldCheck size={20} color="#10b981" />
+                </DetailRow.Icon>
+                <DetailRow.Label>Status</DetailRow.Label>
+                <View className="flex-row items-center rounded-full bg-[#ecfdf5] px-3 py-1">
+                  <View className="mr-1.5 size-2 rounded-full bg-[#10b981]" />
+                  <Text className="text-xs font-extrabold text-[#10b981]">
+                    FINALIZED
+                  </Text>
                 </View>
-                <View className="h-full border border-r-0 border-gray-200"></View>
-                {entry.stage !== 'C' && (
-                  <View className="flex flex-1 items-center justify-center py-3">
-                    <Button
-                      label="Move Entry"
-                      className="!h-10 w-full bg-white !p-0"
-                      textClassName="font-semibold text-brand-blue"
-                      disabled={isPending}
-                      onPress={handleMove}
-                    />
-                  </View>
-                )}
-              </View>
+              </DetailRow>
+
+              <DetailRow column>
+                <View className="mb-2 flex-row items-center">
+                  <DetailRow.Icon>
+                    <FileText size={20} color="#3b82f6" />
+                  </DetailRow.Icon>
+                  <DetailRow.Label>Description</DetailRow.Label>
+                </View>
+                <DetailRow.Value color="text-blue-600">
+                  {entry.description || 'Test'}
+                </DetailRow.Value>
+              </DetailRow>
+            </View>
+          </View>
+
+          {/* Tabs */}
+          <View className="mt-8 flex-row border-b border-gray-100 px-0">
+            {['History', 'Notes'].map((tab) => (
+              <Pressable
+                key={tab}
+                onPress={() => setActiveTab(tab.toLowerCase())}
+                className={`mr-8 pb-3 ${activeTab === tab.toLowerCase() ? 'border-b-4 border-[#f97316]' : ''}`}
+              >
+                <Text
+                  className={`text-lg font-bold ${activeTab === tab.toLowerCase() ? 'text-gray-900' : 'text-gray-400'}`}
+                >
+                  {tab}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
+          {/* Dynamic Content */}
+          <View className="p-5 px-0">
+            {activeTab === 'history' ? (
+              <ChangeHistory history={entry.history} />
+            ) : (
+              <EntryNotes
+                notes={entry.notes}
+                accountId={entry.accountId}
+                txnId={entry.id}
+              />
             )}
-          </RoleGate>
-        </View>
-        <View className="mt-4 flex-1">
-          <Tabs tabs={tabs} onChange={setActiveTab} />
-          {activeTab === 'history' && <ChangeHistory history={entry.history} />}
-          {activeTab === 'notes' && (
-            <EntryNotes
-              notes={entry.notes}
-              accountId={entry.accountId}
-              txnId={entry.id}
-            />
-          )}
-        </View>
-      </ScrollView>
-      <RoleGate allowRoles={['USER']}>
-        {!entry.isApproved && (
-          <Button
-            label="Approve"
-            className="h-14 rounded-lg bg-emerald-600"
-            onPress={handleApprove}
-            disabled={isApproving}
-          />
-        )}
-      </RoleGate>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </BaseView>
   );
 }
+
+// Compound Component
+const DetailRow = ({
+  children,
+  column = false,
+}: {
+  children: React.ReactNode;
+  column?: boolean;
+}) => (
+  <View
+    className={`rounded-2xl bg-[#f8fafc] p-4 ${column ? '' : 'flex-row items-center'
+      }`}
+  >
+    {children}
+  </View>
+);
+
+DetailRow.Icon = ({ children }: { children: React.ReactNode }) => (
+  <View className="mr-4 rounded-lg bg-white p-2 shadow-sm">{children}</View>
+);
+
+DetailRow.Label = ({ children }: { children: React.ReactNode }) => (
+  <Text className="flex-1 text-sm font-semibold text-gray-500">{children}</Text>
+);
+
+DetailRow.Value = ({
+  children,
+  color = 'text-gray-800',
+}: {
+  children: React.ReactNode;
+  color?: string;
+}) => <Text className={`text-base font-bold ${color}`}>{children}</Text>;
+
+const NavIcon = ({ label, active }: any) => (
+  <View className="items-center">
+    <View
+      className={`size-6 rounded bg-gray-200 ${active ? 'bg-orange-100' : ''}`}
+    />
+    <Text
+      className={`mt-1 text-[10px] font-bold ${active ? 'text-orange-600' : 'text-gray-400'}`}
+    >
+      {label}
+    </Text>
+  </View>
+);
 
 export default EntryDetails;

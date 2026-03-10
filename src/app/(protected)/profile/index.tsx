@@ -2,7 +2,6 @@ import { format } from 'date-fns';
 import { Link } from 'expo-router';
 import {
   Calendar,
-  Mail,
   ShoppingBag,
   ShoppingCart,
   User as UserIcon,
@@ -12,6 +11,7 @@ import { ScrollView, View } from 'react-native';
 
 import { useGetProfile } from '@/api/auth/use-get-profile';
 import LogoutBtn from '@/components/logout-btn';
+import { ProfilePicturePicker } from '@/components/profile-picture-picker';
 import RoleGate from '@/components/role-gate';
 import { BaseView, Text } from '@/components/ui';
 import { LoadingState } from '@/components/ui/loading-state';
@@ -40,11 +40,23 @@ function ProfileInfoItem({
   );
 }
 
-function ProfileHeader({ fullName, role }: { fullName: string; role: string }) {
+function ProfileHeader({
+  fullName,
+  role,
+  profilePictureUrl,
+}: {
+  fullName: string;
+  role: string;
+  profilePictureUrl?: string | null;
+}) {
   return (
     <View className="mb-6 items-center rounded-lg bg-brand-blue p-6">
-      <View className="mb-4 size-24 items-center justify-center rounded-full bg-white">
-        <UserIcon size={48} color="#3B82F6" />
+      <View className="mb-4">
+        <ProfilePicturePicker
+          currentPictureUrl={profilePictureUrl}
+          size={96}
+          editable={true}
+        />
       </View>
       <Text className="text-2xl font-bold text-white">{fullName}</Text>
       {/* <View className="mt-2 rounded-full bg-white/20 px-4 py-1">
@@ -130,6 +142,7 @@ type ProfileUser = {
   createdAt: Date;
   isActive: boolean;
   referralCode?: { code: string };
+  authIds: { identifier: string }[];
 };
 
 function AccountInfo({ user }: { user: ProfileUser }) {
@@ -138,15 +151,15 @@ function AccountInfo({ user }: { user: ProfileUser }) {
       <Text className="mb-4 text-lg font-semibold text-gray-900">
         Account Information
       </Text>
-      <ProfileInfoItem
+      {/* <ProfileInfoItem
         icon={<Mail size={24} color="#3B82F6" />}
         label="Username"
         value={user.username}
-      />
+      /> */}
       <ProfileInfoItem
         icon={<UserIcon size={24} color="#3B82F6" />}
         label="User ID"
-        value={user.id.slice(0, 12) + '...'}
+        value={user.authIds[0]?.identifier}
       />
       <ProfileInfoItem
         icon={<Calendar size={24} color="#3B82F6" />}
@@ -226,7 +239,11 @@ function ProfilePage() {
     <BaseView>
       <ScreenHeader title="Profile" backBtnEnabled={true} />
       <ScrollView className="flex-1">
-        <ProfileHeader fullName={fullName} role={user.role} />
+        <ProfileHeader
+          fullName={fullName}
+          role={user.role}
+          profilePictureUrl={user.profilePictureUrl}
+        />
 
         <AccountInfo user={user} />
 

@@ -1,16 +1,19 @@
+/* eslint-disable max-lines-per-function */
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
+import { toast } from 'sonner-native';
 
-import { useSendOTP } from '@/api';
+import { useCheckUser, useSendOTP } from '@/api';
 import { LoginForm } from '@/components/login-form';
 import { BaseView } from '@/components/ui';
 import { useAuth } from '@/lib';
 import { type PhoneFormData, phoneSchema } from '@/lib/schemas/login.schemas';
 
 export default function PhoneLogin() {
-  const { mutateAsync: sendOtp, isPending } = useSendOTP();
+  const { mutateAsync: sendOtp, isPending: isSendingOtp } = useSendOTP();
+  const { mutateAsync: checkUser, isPending: isCheckingUser } = useCheckUser();
   const { setPhoneNumber } = useAuth();
   const router = useRouter();
   const methods = useForm<PhoneFormData>({
@@ -22,14 +25,35 @@ export default function PhoneLogin() {
   });
 
   const onSubmit = (formData: PhoneFormData) => {
-    sendOtp(
+    const fullPhoneNumber = `+91${formData.phoneNumber}`;
+    checkUser(
+      { phoneNumber: fullPhoneNumber },
       {
-        phoneNumber: formData.phoneNumber,
-      },
-      {
-        onSuccess: () => {
-          setPhoneNumber(formData.phoneNumber);
-          router.push('/otp');
+        onSuccess: (response) => {
+          setPhoneNumber(fullPhoneNumber);
+
+          if (!response.exists) {
+            toast.error('No account found with this number');
+            return;
+          }
+
+          if (response.hasPassword) {
+            router.push('/(auth)/password-login');
+          } else {
+            sendOtp(
+              {
+                phoneNumber: fullPhoneNumber,
+              },
+              {
+                onSuccess: () => {
+                  router.push('/otp');
+                },
+              }
+            );
+          }
+        },
+        onError: () => {
+          toast.error('Failed to verify user');
         },
       }
     );
@@ -50,7 +74,11 @@ export default function PhoneLogin() {
             Let&apos; start saving together
           </Text>
         </View> */}
-        <LoginForm onSubmit={onSubmit} isLoggingIn={isPending} mode="phone" />
+        <LoginForm
+          onSubmit={onSubmit}
+          isLoggingIn={isCheckingUser || isSendingOtp}
+          mode="phone"
+        />
       </FormProvider>
     </BaseView>
   );

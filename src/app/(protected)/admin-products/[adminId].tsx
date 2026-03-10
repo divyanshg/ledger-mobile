@@ -24,7 +24,7 @@ export default function AdminProducts() {
 
   const admin = accountData?.data;
   const adminName = admin
-    ? `${admin.user.firstName} ${admin.user.middleName || ''} ${admin.user.lastName || ''}`.trim()
+    ? `${admin.admin.firstName} ${admin.admin.middleName || ''} ${admin.admin.lastName || ''}`.trim()
     : '';
   const totalItems = getTotalItems(adminId!);
 

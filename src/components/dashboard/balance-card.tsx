@@ -18,19 +18,19 @@ function BalanceCard() {
     <View className="flex min-h-[120px] items-center justify-between rounded-xl bg-white">
       <View className="w-full flex-1 flex-row items-center justify-center rounded-xl bg-white p-4">
         <View className="h-full w-1/2 flex-col items-center justify-center">
-          <Text className="text-lg font-medium text-gray-500">
+          <Text size="lg" className="text-lg font-medium text-gray-500">
             You will get
           </Text>
-          <Text className="text-2xl font-bold text-brand-green">
+          <Text size="lg" className="text-2xl font-bold text-brand-green">
             {formatAmount(data?.you_will_get.toString())}
           </Text>
         </View>
         <View className="h-full border border-gray-200" />
         <View className="h-full w-1/2 flex-col items-center justify-center">
-          <Text className="text-lg font-medium text-gray-500">
+          <Text size="lg" className="text-lg font-medium text-gray-500">
             You will give
           </Text>
-          <Text className="text-2xl font-bold text-gray-800">
+          <Text size="lg" className="text-2xl font-bold text-red-700">
             {formatAmount(data?.you_will_give.toString())}
           </Text>
         </View>
@@ -40,7 +40,9 @@ function BalanceCard() {
           <Link href={'/dashboard'}>
             <View className="flex flex-row items-center justify-between gap-x-2">
               <Clipboard size={18} color={colors.brand.blue} />
-              <Text className="font-semibold text-brand-blue">View more</Text>
+              <Text className="font-semibold text-brand-blue">
+                View reports
+              </Text>
             </View>
           </Link>
         </View>

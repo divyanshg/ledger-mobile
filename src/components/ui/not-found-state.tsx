@@ -1,4 +1,4 @@
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
 import { BaseView } from './base-view';
 import ScreenHeader from './screen-header';

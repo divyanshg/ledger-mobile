@@ -48,7 +48,10 @@ export const useRegistrationForm = () => {
 
     signIn({ access: access_token, refresh: refresh_token });
     setUserExists(true);
-    setUser(user as User);
+    setUser({
+      ...(user as User),
+      hasPassword: true,
+    });
     router.push('/');
   };
 

@@ -10,6 +10,9 @@ module.exports = {
     extend: {
       fontFamily: {
         inter: ['Inter'],
+        'inter-medium': ['Inter'], // Will use fontWeight in style
+        'inter-semibold': ['Inter'], // Will use fontWeight in style
+        'inter-bold': ['Inter'], // Will use fontWeight in style
       },
       colors,
     },

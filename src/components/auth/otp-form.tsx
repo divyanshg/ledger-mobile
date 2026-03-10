@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
 
@@ -61,15 +61,16 @@ export default function OtpForm({ onSubmit, isLoading, error }: OtpFormProps) {
     // 1. BACKGROUND - Matches Login Screen
     <View className="flex-1 bg-brand-blue">
       <SafeAreaView className="flex-1">
-        <KeyboardAvoidingView
+        <KeyboardAwareScrollView
           style={{ flex: 1 }}
-          behavior="padding"
-          contentContainerStyle={{ flex: 1 }}
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
           <View className="flex-1 flex-col justify-end">
             <View className="flex px-6 pt-10">
               <Text className="text-4xl font-bold text-white opacity-95">
-                Glassy<Text className="text-blue-400">Book</Text>
+                Right<Text className="text-blue-400">Khata</Text>
               </Text>
               <Text className="mt-2 text-lg font-medium text-slate-300">
                 Manage your business.
@@ -179,7 +180,7 @@ export default function OtpForm({ onSubmit, isLoading, error }: OtpFormProps) {
               </View>
             </View>
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
       </SafeAreaView>
     </View>
   );

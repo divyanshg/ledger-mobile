@@ -7,9 +7,13 @@ import { queryClient } from '../common';
 
 type Variables = {
   firstName: string;
+  middleName?: string;
   lastName: string;
-  email: string;
-  password: string;
+  phoneNumber: string;
+  email?: string;
+  password?: string;
+  /** Admin's custom label for this user */
+  adminDisplayName?: string;
   role: 'USER';
 };
 type Response = APIResponse<{

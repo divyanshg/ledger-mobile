@@ -1,9 +1,11 @@
+import { type Attachment } from '@/api/upload/types';
 import { type User } from '@/types';
 
 export type LedgerEntry = {
   id: string;
   credit: number;
   debit: number;
+  balance: number;
   type: string;
   billType: string;
   description: string | null;
@@ -15,8 +17,10 @@ export type LedgerEntry = {
   accountId: string;
   isApproved: boolean;
   editAllowed: boolean;
+  isInterestEntry: boolean;
   stage: 'A' | 'B' | 'C';
   paymentMode?: 'CASH' | 'CHEQUE';
+  attachments?: Attachment[];
   history: BaseTransaction[];
   notes: TransactionNote[];
   user: {
@@ -58,6 +62,16 @@ export type AdjustedTransaction = {
   description?: string;
   type: string;
   billType: string;
+  reference?: string;
+  paymentAllocations: PaymentAllocation[];
+  attachments?: Attachment[];
+};
+
+export type PaymentAllocation = {
+  paymentId: string;
+  amount: number;
+  paymentDate: Date;
+  paymentMode: string;
   reference?: string;
 };
 

@@ -35,12 +35,12 @@ require('dotenv').config({
 
 // TODO: Replace these values with your own
 
-const BUNDLE_ID = 'com.glassybook'; // ios bundle id
-const PACKAGE = 'com.glassybook'; // android package name
-const NAME = 'Glassy Book'; // app name
+const BUNDLE_ID = 'com.rightkhata'; // ios bundle id
+const PACKAGE = 'com.rightkhata'; // android package name
+const NAME = 'RightKhata'; // app name
 const EXPO_ACCOUNT_OWNER = 'itcrafterhub'; // expo account owner
-const EAS_PROJECT_ID = 'd7100c1c-6c7b-4330-913d-159973f3822d'; // eas project id
-const SCHEME = 'glassybook'; // app scheme
+const EAS_PROJECT_ID = 'a8161f75-741b-4490-99b6-67dfa3474877'; // eas project id
+const SCHEME = 'rightkhata'; // app scheme
 
 /**
  * We declare a function withEnvSuffix that will add a suffix to the variable name based on the APP_ENV

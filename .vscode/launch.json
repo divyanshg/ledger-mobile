@@ -2,11 +2,27 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug Expo App (Expo Go)",
-      "type": "reactnative",
-      "request": "launch",
-      "platform": "expo",
-      "expoHostType": "lan"
+      "name": "Attach to Expo",
+      "type": "reactnativedirect",
+      "request": "attach",
+      "cwd": "${workspaceFolder}",
+      "port": 8081
+    },
+    {
+      "name": "Debug Android (Hermes)",
+      "type": "reactnativedirect",
+      "request": "attach",
+      "cwd": "${workspaceFolder}",
+      "platform": "android",
+      "port": 8081
+    },
+    {
+      "name": "Debug iOS (Hermes)",
+      "type": "reactnativedirect",
+      "request": "attach",
+      "cwd": "${workspaceFolder}",
+      "platform": "ios",
+      "port": 8081
     }
   ]
 }

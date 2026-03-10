@@ -1,39 +1,113 @@
 import { Link } from 'expo-router';
-import { User } from 'lucide-react-native';
-import { View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import ImageViewing from 'react-native-image-viewing';
 
 import { type Account } from '@/api/accounts';
 import { cn, formatAmount } from '@/lib';
 import { useRoles } from '@/lib/providers/roles-provider';
+import { getAccountDisplayName } from '@/lib/utils/account-name';
 
-import RoleGate from '../role-gate';
-import { Text } from '../ui';
+import { Image, Text } from '../ui';
 
-function Header(account: Partial<Account>) {
-  const { roles } = useRoles();
-  const userKey = roles[0] === 'USER' ? 'admin' : 'user';
+function getInitials(
+  firstName?: string | null,
+  lastName?: string | null
+): string {
+  const first = firstName?.charAt(0)?.toUpperCase() || '';
+  const last = lastName?.charAt(0)?.toUpperCase() || '';
+  return first + last || '?';
+}
+
+function AccountAvatar({
+  profilePictureUrl,
+  firstName,
+  lastName,
+  onViewImage,
+}: {
+  profilePictureUrl?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  onViewImage?: () => void;
+}) {
+  if (profilePictureUrl) {
+    return (
+      <Pressable onPress={onViewImage}>
+        <Image
+          source={{ uri: profilePictureUrl }}
+          style={{ width: 40, height: 40 }}
+          className="size-10 rounded-full"
+          contentFit="cover"
+          transition={200}
+        />
+      </Pressable>
+    );
+  }
 
   return (
-    <View className="flex w-full flex-row items-start justify-between">
-      <View className="flex flex-row gap-3">
-        <View className="flex size-12 items-center justify-center rounded-lg bg-blue-600">
-          <User className="size-12 text-white" />
+    <Text className="text-lg font-bold text-stone-500">
+      {getInitials(firstName, lastName)}
+    </Text>
+  );
+}
+
+function Header({
+  account,
+  onViewImage,
+}: {
+  account: Partial<Account>;
+  onViewImage?: () => void;
+}) {
+  const { roles } = useRoles();
+  const userKey = roles[0] === 'USER' ? 'admin' : 'user';
+  const person = account[userKey];
+
+  return (
+    <View className="flex w-full flex-row items-center">
+      {/* Left section - Account details (takes remaining space) */}
+      <View className="flex flex-1 flex-row items-center gap-3">
+        <View className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-stone-200">
+          <AccountAvatar
+            profilePictureUrl={person?.profilePictureUrl}
+            firstName={person?.firstName}
+            lastName={person?.lastName}
+            onViewImage={person?.profilePictureUrl ? onViewImage : undefined}
+          />
         </View>
-        <View>
-          <Text className="text-xl font-semibold">
-            {account[userKey]?.firstName} {account[userKey]?.middleName}{' '}
-            {account[userKey]?.lastName}
+        <View className="flex-1 pr-3">
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            className="text-xl font-bold"
+          >
+            {getAccountDisplayName(account, userKey)}
+          </Text>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            className="-mt-1 text-gray-600"
+          >
+            {account[userKey]?.authIds[0]?.identifier}
           </Text>
         </View>
       </View>
-      <View
-        className={cn('rounded p-0.5 px-2', {
-          'bg-emerald-600': account.isActive,
-          'bg-red-600': !account.isActive,
-        })}
-      >
-        <Text className="text-sm font-medium text-white">
-          {account.isActive ? 'Active' : 'In-Active'}
+
+      {/* Right section - Balance (fixed width, right-aligned) */}
+      <View className="shrink-0 items-end">
+        <Text className="!text-sm font-medium text-gray-900">Balance due</Text>
+        <Text
+          className={cn('text-lg font-bold', {
+            'text-emerald-600': account.balance && Number(account.balance) > 0,
+            'text-red-600': account.balance && Number(account.balance) < 0,
+          })}
+        >
+          {account.balance && Number(account.balance) > 0
+            ? `+${formatAmount(account.balance)}`
+            : account.balance && Number(account.balance) < 0
+              ? `−${formatAmount(Math.abs(Number(account.balance)))}`
+              : formatAmount(account.balance!)}
         </Text>
       </View>
     </View>
@@ -45,50 +119,63 @@ function Content(account: Partial<Account>) {
     <View className="flex flex-row items-center justify-between">
       <View className="flex-1">
         <Text className="font-medium text-gray-700">Balance due</Text>
-        <RoleGate allowRoles={['ADMIN']}>
-          <Text
-            className={cn('text-lg font-semibold', {
-              'text-emerald-600':
-                account.balance && Number(-account.balance) > 0,
-              'text-red-600': account.balance && Number(-account.balance) < 0,
-            })}
-          >
-            {formatAmount(-account.balance!)}
-          </Text>
-        </RoleGate>
-        <RoleGate allowRoles={['USER']}>
-          <Text
-            className={cn('text-lg font-semibold', {
-              'text-emerald-600':
-                account.balance && Number(account.balance) > 0,
-              'text-red-600': account.balance && Number(account.balance) < 0,
-            })}
-          >
-            {formatAmount(account.balance!)}
-          </Text>
-        </RoleGate>
+        <Text
+          className={cn('text-lg font-semibold', {
+            'text-emerald-600': account.balance && Number(account.balance) > 0,
+            'text-red-600': account.balance && Number(account.balance) < 0,
+          })}
+        >
+          {account.balance && Number(account.balance) > 0
+            ? `+${formatAmount(account.balance)}`
+            : account.balance && Number(account.balance) < 0
+              ? `−${formatAmount(Math.abs(Number(account.balance)))}`
+              : formatAmount(account.balance!)}
+        </Text>
       </View>
-      <View className="flex-1">
+      {/* <View className="flex-1">
         <Text className="font-medium text-gray-700">No. of Transactions</Text>
         <Text className="text-lg font-semibold text-gray-900">
           {account._count?.transactions!}
         </Text>
-      </View>
+      </View> */}
     </View>
   );
 }
 
 export default function AccountCard(account: Account) {
+  const [isViewerVisible, setIsViewerVisible] = useState(false);
+  const { roles } = useRoles();
+  const userKey = roles[0] === 'USER' ? 'admin' : 'user';
+  const person = account[userKey];
+  const profilePictureUrl = person?.profilePictureUrl;
+  const images = profilePictureUrl ? [{ uri: profilePictureUrl }] : [];
+
   return (
-    <Link href={`/accounts/${account.id}`} className="mb-4">
-      <View
-        className={
-          'flex flex-col gap-6 rounded-xl border border-gray-200 bg-white p-4 py-6 drop-shadow-sm'
-        }
-      >
-        <Header {...account} />
-        <Content {...account} />
-      </View>
-    </Link>
+    <>
+      <Link href={`/accounts/${account.id}`} className="w-full">
+        <View
+          className={
+            'flex w-full flex-col gap-6 border-b border-gray-100 bg-white px-2 py-1.5'
+          }
+        >
+          <Header
+            account={account}
+            onViewImage={() => setIsViewerVisible(true)}
+          />
+          {/* <Content {...account} /> */}
+        </View>
+      </Link>
+
+      {/* WhatsApp-style full-screen image viewer */}
+      <ImageViewing
+        images={images}
+        imageIndex={0}
+        visible={isViewerVisible}
+        onRequestClose={() => setIsViewerVisible(false)}
+        backgroundColor="rgba(0, 0, 0, 0.95)"
+        swipeToCloseEnabled={true}
+        doubleTapToZoomEnabled={true}
+      />
+    </>
   );
 }

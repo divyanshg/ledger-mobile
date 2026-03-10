@@ -26,7 +26,7 @@ export function BaseView({
   const insets = useSafeAreaInsets();
 
   const baseClass = cn(
-    'flex-1 px-[16px] android:pt-[24px] ios:pt-[76px] min-h-screen min-w-screen bg-gray-50/80',
+    'flex-1 px-[16px] android:pt-[24px] ios:pt-[16px] min-h-screen min-w-screen bg-gray-50/80',
     className
   );
 

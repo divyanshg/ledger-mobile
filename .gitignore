@@ -19,3 +19,9 @@ yarn-error.log
 
 expo-env.d.ts
 # @end expo-cli
+.env.local
+
+*.apk
+*.aab
+*.app
+*.ipa

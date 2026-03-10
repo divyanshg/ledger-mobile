@@ -1,4 +1,6 @@
+/* eslint-disable max-lines-per-function */
 import { FlashList } from '@shopify/flash-list';
+import { StatusBar } from 'expo-status-bar';
 import Fuse from 'fuse.js';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -56,25 +58,33 @@ export default function AccountsPage() {
     );
 
   return (
-    <View className="h-screen w-full">
-      <View className="ios:pt-[76px] android:pt-[24px] h-auto bg-brand-blue px-[16px] pb-4">
+    // Changed h-screen to flex-1 for better device compatibility
+    <View className="w-full flex-1 bg-brand-blue">
+      <StatusBar style="dark" />
+      <View className="ios:pt-14 android:pt-[24px] bg-brand-blue px-2 pb-4">
         <DashboardHeader />
         <BalanceCard />
       </View>
-      <View className="flex-1 bg-brand-dark-gray p-4 pb-32">
-        <View className="flex flex-row items-center gap-x-4 pb-4">
+
+      {/* Removed pb-32 and changed py-4 to pt-4 so the bottom touches the tab bar */}
+      <View className="flex-1 rounded-t-xl bg-white pt-4">
+        <View className="flex flex-row items-center gap-x-4 px-2 pb-4">
           <SearchInput value={searchQuery} onChangeText={setSearchQuery} />
           <AddCustomerBtn />
         </View>
-        <View className="mb-2 flex-1">
+
+        {/* Removed static bottom margins/padding from this wrapper */}
+        <View className="flex-1">
           <FlashList
             data={filteredAccounts}
             renderItem={({ item }) => <AccountCard {...item} />}
             estimatedItemSize={70}
             ListEmptyComponent={<EmptyList isLoading={isLoading} />}
-            className="h-full flex-1 pb-12"
             onRefresh={refetch}
             refreshing={isRefetching}
+            // Added padding inside the list itself so the last item isn't hidden under your tabs
+            contentContainerStyle={{ paddingBottom: 80 }}
+            showsVerticalScrollIndicator={false}
           />
         </View>
       </View>

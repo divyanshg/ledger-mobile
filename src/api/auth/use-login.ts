@@ -7,7 +7,7 @@ import { type APIError, type APIResponse } from '../types';
 
 type Variables = {
   role: 'ADMIN' | 'DISTRIBUTOR' | 'USER';
-  provider: 'phone_otp' | 'email_password';
+  provider: 'phone_otp' | 'phone_password' | 'email_password';
   identifier: string;
   credential: string;
 };
@@ -23,7 +23,9 @@ type Response = APIResponse<{
 type LoginUser = Pick<
   User,
   'id' | 'firstName' | 'lastName' | 'phoneNumber' | 'resetRequired'
->;
+> & {
+  hasPassword: boolean;
+};
 
 export const useLogin = createMutation<Response, Variables, APIError>({
   mutationFn: async (variables) =>

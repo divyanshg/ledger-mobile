@@ -21,6 +21,12 @@ export const useEditEntry = createMutation<Response, Variables, APIError>({
     }).then((response) => response.data),
   onSuccess(data, variables, context) {
     queryClient.invalidateQueries({
+      queryKey: [
+        'ledger-entry',
+        { accountId: variables.accountId, txnId: variables.id },
+      ],
+    });
+    queryClient.invalidateQueries({
       queryKey: ['pending-cheques', { accountId: variables.accountId }],
     });
     queryClient.invalidateQueries({

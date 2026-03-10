@@ -26,7 +26,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   description: `${Env.NAME} Mobile App`,
   owner: Env.EXPO_ACCOUNT_OWNER,
   scheme: Env.SCHEME,
-  slug: 'glassybook',
+  slug: 'rightkhata',
   version: Env.VERSION.toString(),
   orientation: 'portrait',
   icon: './assets/icon.png',
@@ -34,7 +34,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   newArchEnabled: true,
   updates: {
     fallbackToCacheTimeout: 0,
-    url: 'https://u.expo.dev/d7100c1c-6c7b-4330-913d-159973f3822d',
+    url: 'https://u.expo.dev/a8161f75-741b-4490-99b6-67dfa3474877',
   },
   assetBundlePatterns: ['**/*'],
   ios: {
@@ -54,15 +54,24 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
-      backgroundColor: '#fff',
+      backgroundColor: '#ffffff',
     },
     edgeToEdgeEnabled: true,
     newArchEnabled: true,
     userInterfaceStyle: 'light',
     versionCode: 1,
     package: Env.PACKAGE,
+    runtimeVersion: '1.0.0',
   },
   plugins: [
+    [
+      '@sentry/react-native/expo',
+      {
+        url: 'https://sentry.io/',
+        project: 'react-native',
+        organization: 'itcrafterhub',
+      },
+    ],
     [
       'expo-splash-screen',
       {

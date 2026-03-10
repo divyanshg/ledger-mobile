@@ -1,23 +1,43 @@
 /* eslint-disable max-lines-per-function */
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams } from 'expo-router';
-import { IndianRupee } from 'lucide-react-native';
-import React, { useEffect, useMemo } from 'react';
+import { AlertCircle, IndianRupee, X } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { ScrollView, TextInput } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { TextInput, TouchableOpacity } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { toast } from 'sonner-native';
 import { z } from 'zod';
 
 import { type LedgerEntry } from '@/api/ledger';
 import { useEditEntry } from '@/api/ledger/use-edit-entry';
-import { BaseView, Button, Select, Text, View } from '@/components/ui';
+import {
+  type Attachment,
+  FILE_CONSTRAINTS,
+  type LocalAttachment,
+} from '@/api/upload';
+import {
+  AttachmentList,
+  AttachmentPicker,
+  AttachmentViewer,
+  useAttachments,
+} from '@/components/attachments';
+import Premium from '@/components/premium';
+import {
+  BaseView,
+  Button,
+  Checkbox,
+  Select,
+  Text,
+  View,
+} from '@/components/ui';
 import ScreenHeader from '@/components/ui/screen-header';
 
 const formSchema = z
   .object({
     type: z.string(),
-    billType: z.string(),
+    billType: z.string().optional(),
+    moveToFinal: z.boolean().optional(),
     amount: z.number().min(0.01, 'Amount must be greater than 0'),
     description: z.string().min(1, 'Description is required'),
     accountId: z.string().min(1, 'Account id is required'),
@@ -44,11 +64,39 @@ export default function EditEntry() {
   );
   const { mutateAsync: editTransaction, isPending } = useEditEntry();
 
-  const { control, handleSubmit, setValue } = useForm({
+  // Attachment management
+  const {
+    attachments,
+    existingAttachments,
+    removedAttachmentIds,
+    isUploading,
+    hasErrors,
+    pickImage,
+    pickDocument,
+    removeAttachment,
+    removeExistingAttachment,
+    retryUpload,
+    getUploadedAttachments,
+    getTotalCount,
+  } = useAttachments({
+    accountId: entry.accountId,
+    existingAttachments: entry.attachments ?? [],
+  });
+
+  // Attachment viewer state
+  const [viewingAttachment, setViewingAttachment] = useState<
+    LocalAttachment | Attachment | null
+  >(null);
+
+  // Error state for displaying validation errors
+  const [errors, setErrors] = useState<string[]>([]);
+
+  const { control, handleSubmit, watch } = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       type: entry.type,
       billType: entry.billType,
+      moveToFinal: false,
       amount: entry.type === 'PAYMENT' ? entry.credit : entry.debit,
       description: entry.description,
       paymentMode: (entry as any).paymentMode,
@@ -56,29 +104,59 @@ export default function EditEntry() {
     },
   });
 
-  useEffect(() => {
-    if (!entry) return;
-    setValue('type', entry.type as never);
-    setValue('billType', entry.billType as never);
-    setValue('amount', entry.type === 'PAYMENT' ? entry.credit : entry.debit);
-    setValue('description', entry.description as never);
-    setValue('paymentMode', (entry as any).paymentMode as never);
-    setValue('accountId', entry.accountId as never);
-  }, [entry, setValue]);
+  const billType = watch('billType');
 
   const onSubmit = async (data: any) => {
-    toast.promise(
-      editTransaction({
+    // Clear previous errors
+    setErrors([]);
+
+    // Check if there are uploads still in progress
+    if (isUploading) {
+      toast.error('Please wait for file uploads to complete');
+      return;
+    }
+
+    // Check for upload errors
+    if (hasErrors) {
+      toast.error('Some files failed to upload. Please retry or remove them.');
+      return;
+    }
+
+    // Get uploaded attachments
+    const uploadedAttachments = getUploadedAttachments();
+
+    try {
+      await editTransaction({
         id: entry.id,
         ...data,
-      }),
-      {
-        success: (_) => 'Transaction saved',
-        error: (err: any) =>
-          err.response.data.message ?? 'Failed to save transaction',
-        loading: 'Saving transaction...',
+        attachments:
+          uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
+        removeAttachmentIds:
+          removedAttachmentIds.length > 0 ? removedAttachmentIds : undefined,
+      });
+      toast.success('Transaction saved');
+    } catch (err: any) {
+      const errorData = err.response?.data;
+
+      // Handle validation errors from class-validator (array of messages)
+      if (errorData?.message && Array.isArray(errorData.message)) {
+        setErrors(errorData.message);
+        toast.error('Please fix the validation errors');
+        return;
       }
-    );
+
+      // Handle single message string
+      if (typeof errorData?.message === 'string') {
+        setErrors([errorData.message]);
+        toast.error('An error occurred');
+        return;
+      }
+
+      // Fallback to generic error
+      const fallbackMessage = errorData ?? 'Failed to save transaction';
+      setErrors([fallbackMessage]);
+      toast.error(fallbackMessage);
+    }
   };
 
   return (
@@ -86,41 +164,77 @@ export default function EditEntry() {
       <View className="px-4">
         <ScreenHeader title="Edit Entry" />
       </View>
-      <KeyboardAvoidingView
+      <KeyboardAwareScrollView
         style={{ flex: 1 }}
-        behavior="padding"
-        keyboardVerticalOffset={0}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
       >
-        <ScrollView
-          className="flex-1"
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1 }}
-        >
-          <View className="flex-1 gap-y-4 p-4">
-            {/* Amount Field */}
-            <View>
-              <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Amount *
-              </Text>
-              <Controller
-                control={control}
-                name="amount"
-                render={({ field: { onChange, value } }) => (
-                  <View className="flex-row items-center gap-x-2 rounded-2xl border border-slate-200 bg-white px-4">
-                    <IndianRupee size={20} color="#3b82f6" />
-                    <TextInput
-                      className="h-14 flex-1 text-base"
-                      placeholder="Enter amount"
-                      placeholderTextColor="#94a3b8"
-                      keyboardType="numeric"
-                      value={value ? String(value) : ''}
-                      onChangeText={(text) => onChange(Number(text))}
-                    />
-                  </View>
-                )}
-              />
+        <View className="flex-1 gap-y-4 p-4">
+          {/* Error Display */}
+          {errors.length > 0 && (
+            <View className="rounded-2xl border border-red-200 bg-red-50 p-4">
+              <View className="mb-2 flex-row items-center justify-between">
+                <View className="flex-row items-center gap-x-2">
+                  <AlertCircle size={20} color="#dc2626" />
+                  <Text className="text-base font-bold text-red-600">
+                    {errors.length === 1 ? 'Error' : 'Validation Errors'}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => setErrors([])}
+                  className="size-8 items-center justify-center rounded-full bg-red-100"
+                >
+                  <X size={16} color="#dc2626" />
+                </TouchableOpacity>
+              </View>
+              <View className="gap-y-1">
+                {errors.map((error, index) => (
+                  <Text key={index} className="text-sm leading-5 text-red-700">
+                    • {error}
+                  </Text>
+                ))}
+              </View>
             </View>
+          )}
 
+          {/* Entry Type */}
+          <View>
+            <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Type
+            </Text>
+            <View className="h-14 items-start justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4">
+              <Text className="text-base font-semibold text-slate-700">
+                {entry.type === 'PAYMENT' ? 'Payment' : 'Purchase'}
+              </Text>
+            </View>
+          </View>
+
+          {/* Amount Field */}
+          <View>
+            <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Amount *
+            </Text>
+            <Controller
+              control={control}
+              name="amount"
+              render={({ field: { onChange, value } }) => (
+                <View className="flex-row items-center gap-x-2 rounded-2xl border border-slate-200 bg-white px-4">
+                  <IndianRupee size={20} color="#3b82f6" />
+                  <TextInput
+                    className="h-14 flex-1 text-base"
+                    placeholder="Enter amount"
+                    placeholderTextColor="#94a3b8"
+                    keyboardType="numeric"
+                    value={value ? String(value) : ''}
+                    onChangeText={(text) => onChange(Number(text))}
+                  />
+                </View>
+              )}
+            />
+          </View>
+
+          <Premium>
             {/* Bill Type Dropdown */}
             <View>
               <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -144,69 +258,121 @@ export default function EditEntry() {
               />
             </View>
 
-            {entry.type === 'PAYMENT' && (
-              <View>
-                <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Payment Mode *
-                </Text>
-                <Controller
-                  control={control}
-                  name="paymentMode"
-                  render={({ field: { onChange, value } }) => (
-                    <Select
-                      options={[
-                        { label: 'Cash', value: 'CASH' },
-                        { label: 'Cheque', value: 'CHEQUE' },
-                      ]}
-                      value={value}
-                      onSelect={(v) => onChange(v)}
-                      className="h-14 rounded-2xl border border-slate-200 bg-white"
-                    />
-                  )}
-                />
-              </View>
-            )}
-
-            {/* Description Text Area */}
-            <View>
-              <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Description *
-              </Text>
+            {billType !== 'FINAL' && (
               <Controller
                 control={control}
-                name="description"
+                name="moveToFinal"
                 render={({ field: { onChange, value } }) => (
-                  <TextInput
-                    className="min-h-24 rounded-2xl border border-slate-200 bg-white p-4 text-base"
-                    placeholder="Enter description"
-                    placeholderTextColor="#94a3b8"
-                    multiline
-                    numberOfLines={4}
-                    textAlignVertical="top"
-                    value={value ?? ''}
-                    onChangeText={onChange}
-                  />
+                  <View className="flex flex-row items-center justify-between">
+                    <Checkbox
+                      checked={value}
+                      onChange={(v) => onChange(v)}
+                      className="h-14"
+                      accessibilityLabel="Move to final?"
+                    />
+                    <Text className="ml-2 flex-1">Move to final?</Text>
+                  </View>
                 )}
               />
-            </View>
+            )}
 
-            {/* Spacer */}
-            <View style={{ height: 100 }} />
+            {entry.type === 'PURCHASE' && (
+              <>
+                <View>
+                  <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Payment Mode *
+                  </Text>
+                  <Controller
+                    control={control}
+                    name="paymentMode"
+                    render={({ field: { onChange, value } }) => (
+                      <Select
+                        options={[
+                          { label: 'Cash', value: 'CASH' },
+                          { label: 'Cheque', value: 'CHEQUE' },
+                        ]}
+                        value={value}
+                        onSelect={(v) => onChange(v)}
+                        className="h-14 rounded-2xl border border-slate-200 bg-white"
+                      />
+                    )}
+                  />
+                </View>
+              </>
+            )}
+          </Premium>
+
+          {/* Description Text Area */}
+          <View>
+            <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Description *
+            </Text>
+            <Controller
+              control={control}
+              name="description"
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  className="min-h-24 rounded-2xl border border-slate-200 bg-white p-4 text-base"
+                  placeholder="Enter description"
+                  placeholderTextColor="#94a3b8"
+                  multiline
+                  numberOfLines={4}
+                  textAlignVertical="top"
+                  value={value ?? ''}
+                  onChangeText={onChange}
+                />
+              )}
+            />
           </View>
-        </ScrollView>
+
+          {/* Attachments Section */}
+          <View>
+            <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Bill Attachments
+            </Text>
+
+            {/* Attachment List */}
+            <AttachmentList
+              localAttachments={attachments}
+              existingAttachments={existingAttachments}
+              onRemoveLocal={removeAttachment}
+              onRemoveExisting={removeExistingAttachment}
+              onRetry={retryUpload}
+              onPress={setViewingAttachment}
+              maxFiles={FILE_CONSTRAINTS.MAX_FILES_PER_TRANSACTION}
+            />
+
+            {/* Add Attachment Button */}
+            <AttachmentPicker
+              onPickImage={pickImage}
+              onPickDocument={pickDocument}
+              disabled={isPending}
+              remainingSlots={
+                FILE_CONSTRAINTS.MAX_FILES_PER_TRANSACTION - getTotalCount()
+              }
+            />
+          </View>
+        </View>
 
         {/* Save Button */}
-        <View className="border-t border-slate-200 bg-white p-4 pb-10">
+        <View className="p-4 pb-10">
           <Button
-            label="Save Changes"
+            label={isUploading ? 'Uploading files...' : 'Save Changes'}
             className="h-14 rounded-2xl bg-brand-blue shadow-lg shadow-blue-900/20"
             textClassName="font-bold text-lg text-white"
             onPress={handleSubmit(onSubmit)}
-            disabled={isPending}
+            disabled={isPending || isUploading}
             loading={isPending}
           />
         </View>
-      </KeyboardAvoidingView>
+
+        {/* Attachment Viewer Modal */}
+        <AttachmentViewer
+          attachment={viewingAttachment}
+          visible={viewingAttachment !== null}
+          onClose={() => setViewingAttachment(null)}
+        />
+      </KeyboardAwareScrollView>
     </BaseView>
   );
 }

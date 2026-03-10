@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -6,29 +7,40 @@ import { type AdjustedTransaction } from '@/api/ledger';
 import { formatAmount } from '@/lib/utils';
 
 function TransactionItem(transaction: AdjustedTransaction) {
+  const router = useRouter();
+
+  const handlePress = () => {
+    router.push({
+      pathname: '/transactions/[id]',
+      params: { id: JSON.stringify(transaction) },
+    });
+  };
+
   return (
-    <Pressable style={{ marginBottom: 8 }}>
+    <Pressable style={{ marginBottom: 0 }} onPress={handlePress}>
       <Animated.View style={[styles.container, { backgroundColor: '#fff' }]}>
         <View style={styles.leftSection}>
           <Text style={styles.dateText}>
-            {format(new Date(transaction.createdAt), 'dd MMM yyyy · hh:mm a')}
+            {format(new Date(transaction.createdAt), 'dd MMM yy · hh:mm a')}
           </Text>
 
           <Text style={styles.descriptionText}>
             {transaction.description ?? ''}
           </Text>
-          <Text style={styles.descriptionText}>
-            {formatAmount(transaction.amount, 'currency', 0)}
-          </Text>
+          <View className="mt-2 self-start rounded-sm bg-blue-50 px-1.5 py-0.5">
+            <Text className="text-sm font-medium text-blue-500">
+              Amt: {formatAmount(transaction.amount, 'currency', 0)}
+            </Text>
+          </View>
         </View>
 
         <View style={styles.rightSection}>
-          <View style={[styles.amountBox, { backgroundColor: '#f3f4f6' }]}>
+          <View style={[styles.amountBox, { backgroundColor: '#FEF5F5' }]}>
             <Text style={[styles.amountText, { color: '#dc2626' }]}>
               {formatAmount(transaction.pending, 'currency', 0)}
             </Text>
           </View>
-          <View style={[styles.amountBox]}>
+          <View style={[styles.amountBox, { backgroundColor: '#F2FBF8' }]}>
             <Text style={[styles.amountText, { color: '#059669' }]}>
               {formatAmount(transaction.paid, 'currency', 0)}
             </Text>
@@ -44,15 +56,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderRadius: 8,
+    borderRadius: 0,
     borderWidth: 1,
     borderColor: '#e5e7eb',
     backgroundColor: '#fff',
   },
   leftSection: {
     width: '50%',
-    paddingVertical: 16,
-    paddingLeft: 16,
+    paddingVertical: 6,
+    paddingLeft: 8,
   },
   rightSection: {
     flexDirection: 'row',
@@ -63,23 +75,23 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'flex-end',
     justifyContent: 'center',
-    paddingVertical: 16,
+    paddingVertical: 6,
     paddingHorizontal: 8,
   },
   dateText: {
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 12,
+    fontWeight: '400',
     color: '#374151',
   },
   descriptionText: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '500',
     color: '#111827',
     textTransform: 'capitalize',
     marginTop: 4,
   },
   amountText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
   },
 });

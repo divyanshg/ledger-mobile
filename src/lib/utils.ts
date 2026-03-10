@@ -53,7 +53,7 @@ export function formatAmount(
     // Below 1 Lakh → normal INR formatting
     return new Intl.NumberFormat('en-IN', {
       style,
-      currency: 'INR',
+      ...(style === 'currency' ? { currency: 'INR' } : {}),
       minimumFractionDigits: fractionDigits,
       maximumFractionDigits: fractionDigits,
     }).format(num);
@@ -67,7 +67,7 @@ export function formatAmountFull(amount: number | string) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    minimumFractionDigits: 2,
+    minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(num);
 }
@@ -102,4 +102,46 @@ export function maskPhoneNumber(phone: string): string {
   if (digits.length < 2) return '*'.repeat(digits.length); // handle short input
   const masked = '*'.repeat(digits.length - 2) + digits.slice(-2);
   return masked;
+}
+
+/**
+ * Indian phone number regex pattern
+ * Matches: +91XXXXXXXXXX, 91XXXXXXXXXX, XXXXXXXXXX (10 digits)
+ */
+const INDIAN_PHONE_REGEX = /^(?:\+?91)?[6-9]\d{9}$/;
+
+/**
+ * Checks if a string is a valid Indian phone number
+ */
+export function isIndianPhoneNumber(value: string): boolean {
+  const digits = value.replace(/\D/g, '');
+  return INDIAN_PHONE_REGEX.test(digits) || INDIAN_PHONE_REGEX.test(value);
+}
+
+/**
+ * Extracts phone number from authIds array
+ * Returns the first valid Indian phone number found, or null if none
+ */
+export function extractPhoneFromAuthIds(
+  authIds: { identifier: string }[] | undefined
+): string | null {
+  if (!authIds || authIds.length === 0) return null;
+
+  for (const auth of authIds) {
+    if (isIndianPhoneNumber(auth.identifier)) {
+      // Return normalized phone number (just digits, with country code)
+      const digits = auth.identifier.replace(/\D/g, '');
+      // If it's 10 digits, add +91 prefix
+      if (digits.length === 10) {
+        return `+91${digits}`;
+      }
+      // If it's 12 digits starting with 91, add + prefix
+      if (digits.length === 12 && digits.startsWith('91')) {
+        return `+${digits}`;
+      }
+      return auth.identifier;
+    }
+  }
+
+  return null;
 }

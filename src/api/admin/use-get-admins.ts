@@ -1,7 +1,7 @@
-import { User, type APIError, type APIResponse } from '@/types';
 import { createQuery } from 'react-query-kit';
 
 import api from '@/api/common/client';
+import { type APIError, type APIResponse, type User } from '@/types';
 
 type Response = APIResponse<User[]>;
 type Variables = {

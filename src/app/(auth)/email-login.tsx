@@ -49,7 +49,10 @@ export default function EmailLogin() {
             });
 
             if (data?.user) {
-              setUser(data?.user as any);
+              setUser({
+                ...(data?.user as any),
+                hasPassword: true,
+              });
 
               if (data.user.resetRequired) {
                 router.replace('/(protected)/reset-password');

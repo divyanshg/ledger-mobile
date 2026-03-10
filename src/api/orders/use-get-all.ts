@@ -1,10 +1,10 @@
 import type { AxiosError } from 'axios';
 import { createQuery } from 'react-query-kit';
 
-import api from '../common/client';
-
-import type { Product } from '../products/types';
 import type { User } from '@/types';
+
+import api from '../common/client';
+import type { Product } from '../products/types';
 
 export type OrderItem = {
   id: string;

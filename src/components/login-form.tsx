@@ -1,8 +1,8 @@
 /* eslint-disable max-lines-per-function */
 import React from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { Text } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { Text, TextInput } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, ControlledInput, Select, View } from '@/components/ui';
@@ -21,7 +21,7 @@ export type LoginFormProps = {
 };
 
 export const LoginForm = ({
-  onSubmit = () => {},
+  onSubmit = () => { },
   mode = 'phone',
   isLoggingIn,
 }: LoginFormProps) => {
@@ -34,17 +34,17 @@ export const LoginForm = ({
          It contrasts sharply with the white form card below.
       */}
       <SafeAreaView className="flex-1">
-        <KeyboardAvoidingView
+        <KeyboardAwareScrollView
           style={{ flex: 1 }}
-          behavior="padding"
-          keyboardVerticalOffset={10}
-          contentContainerStyle={{ flex: 1 }}
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
           <View className="flex-1 flex-col justify-end">
             {/* BRANDING SECTION */}
             <View className="flex px-6 pb-8 pt-10">
               <Text className="text-4xl font-bold text-white opacity-95">
-                Glassy<Text className="text-blue-400">Book</Text>
+                Right<Text className="text-blue-400">Khata</Text>
               </Text>
               <Text className="mt-2 text-lg font-medium text-slate-300">
                 Manage your business.
@@ -76,13 +76,32 @@ export const LoginForm = ({
                     <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Mobile Number
                     </Text>
-                    <ControlledInput
-                      testID="phoneNumber"
+                    <Controller
                       control={control}
                       name="phoneNumber"
-                      placeholder="98765 43210"
-                      // Improved Input Styling: Filled background (bg-slate-50) looks more premium than outlines
-                      className="rounded-2xl border-0 bg-slate-50 px-4 py-5 text-lg font-medium text-slate-900"
+                      render={({ field: { onChange, onBlur, value } }) => (
+                        <View className="flex-row items-center gap-x-2 rounded-2xl border-0 bg-slate-50 px-4">
+                          <Text className="text-lg font-medium text-slate-700">
+                            +91
+                          </Text>
+                          <TextInput
+                            testID="phoneNumber"
+                            onBlur={onBlur}
+                            onChangeText={(text) => {
+                              // Only allow digits and limit to 10 characters
+                              const cleaned = text
+                                .replace(/[^0-9]/g, '')
+                                .slice(0, 10);
+                              onChange(cleaned);
+                            }}
+                            value={value}
+                            placeholder="9876543210"
+                            keyboardType="phone-pad"
+                            maxLength={10}
+                            className="flex-1 py-5 text-lg font-medium text-slate-900"
+                          />
+                        </View>
+                      )}
                     />
                   </View>
                 ) : (
@@ -161,7 +180,7 @@ export const LoginForm = ({
               </View>
             </View>
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
       </SafeAreaView>
     </View>
   );

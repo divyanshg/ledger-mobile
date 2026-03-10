@@ -6,8 +6,8 @@ import { type User } from '@/types';
 import { _storage } from '../storage';
 
 interface CurrentUserState {
-  user: User | null;
-  setUser: (user: User) => void;
+  user: (User & { hasPassword: boolean }) | null;
+  setUser: (user: User & { hasPassword: boolean }) => void;
   resetUser: () => void;
 }
 

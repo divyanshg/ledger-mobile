@@ -20,16 +20,16 @@ export const TransactionFormBtns = ({ accountId }: { accountId: string }) => {
   return (
     <View className="flex flex-row items-center justify-between gap-x-4">
       <Button
-        label="Payment"
-        desc="(You Get)"
+        label="Debit"
+        desc="(लेना)"
         className="h-14 flex-1 rounded-xl bg-emerald-600"
         variant="default"
         textClassName="font-bold text-lg"
         onPress={() => handleNavigate(TransactionTypeEnum.PAYMENT)}
       />
       <Button
-        label="Purchase"
-        desc="(You Give)"
+        label="Credit"
+        desc="(देना)"
         className="h-14 flex-1 rounded-xl bg-red-700"
         variant="default"
         textClassName="font-bold text-lg"

@@ -29,7 +29,7 @@ function AddTransactionPage() {
         }) as never
       }
     >
-      <View className="ios:pt-[76px] android:pt-[24px] h-auto bg-white px-[16px] pb-4">
+      <View className="ios:pt-[16px] android:pt-[24px] h-auto bg-white px-[16px] pb-4">
         <ScreenHeader title="" className="-mb-2" />
         <Text className="text-2xl font-semibold capitalize" style={{ color }}>
           Add {TransactionTypeEnum[txnType].toLowerCase()}

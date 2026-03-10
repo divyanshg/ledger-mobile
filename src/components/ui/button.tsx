@@ -143,7 +143,7 @@ export const Button = React.forwardRef<View, Props>(
                 {desc ? (
                   <Text
                     testID={testID ? `${testID}-desc` : undefined}
-                    className="font-inter text-sm text-white/70"
+                    className="text-center font-inter text-sm text-white/70"
                   >
                     {desc}
                   </Text>

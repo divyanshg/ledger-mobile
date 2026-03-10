@@ -1,1 +1,1 @@
-export type Res = {}
+export type Res = {};

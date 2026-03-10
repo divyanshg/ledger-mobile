@@ -7,6 +7,7 @@ import { type LedgerEntry } from './types';
 
 export type GetEntriesVariables = {
   id: string; //account id
+  interestEntries?: boolean;
 };
 
 export type EntriesResponse = APIResponse<{
@@ -23,7 +24,11 @@ export const useGetEntries = createQuery<
   queryKey: ['account-entries'],
   fetcher: (variables) => {
     return api
-      .get(`ledger/transactions/${variables.id}/entries`)
+      .get(`ledger/transactions/${variables.id}/entries`, {
+        params: {
+          interestEntries: variables.interestEntries,
+        },
+      })
       .then((response) => response.data);
   },
 });

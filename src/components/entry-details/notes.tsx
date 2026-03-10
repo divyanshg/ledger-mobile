@@ -1,11 +1,104 @@
+/* eslint-disable max-lines-per-function */
 import { format } from 'date-fns';
 import { useRouter } from 'expo-router';
-import { SendIcon } from 'lucide-react-native';
 import React, { useCallback, useState } from 'react';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import {
+  FlatList,
+  Modal,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { toast } from 'sonner-native';
 
+import { useGetProfile } from '@/api';
 import { type TransactionNote, useAddNote } from '@/api/ledger';
+
+function AddNoteModal({
+  visible,
+  onClose,
+  onSubmit,
+  isPending,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onSubmit: (content: string) => void;
+  isPending: boolean;
+}) {
+  const [input, setInput] = useState('');
+
+  const handleSubmit = () => {
+    if (!input.trim()) return;
+    onSubmit(input.trim());
+    setInput('');
+  };
+
+  const handleClose = () => {
+    setInput('');
+    onClose();
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={handleClose}
+    >
+      <Pressable
+        className="flex-1 items-center justify-center bg-black/50"
+        onPress={handleClose}
+      >
+        <Pressable
+          className="mx-4 w-full max-w-md rounded-lg bg-white p-6"
+          onPress={(e) => e.stopPropagation()}
+        >
+          <Text className="mb-2 text-xl font-bold text-gray-900">Add Note</Text>
+          <Text className="mb-4 text-sm text-gray-600">
+            Write a note for this transaction entry.
+          </Text>
+
+          <View className="mb-4">
+            <Text className="mb-2 text-sm font-medium text-gray-700">Note</Text>
+            <TextInput
+              value={input}
+              onChangeText={setInput}
+              placeholder="Type your note here..."
+              multiline
+              maxLength={500}
+              numberOfLines={4}
+              editable={!isPending}
+              className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-base"
+              style={{ textAlignVertical: 'top', minHeight: 96 }}
+            />
+          </View>
+
+          <View className="flex-row gap-3">
+            <Pressable
+              onPress={handleClose}
+              disabled={isPending}
+              className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-3"
+            >
+              <Text className="text-center font-semibold text-gray-700">
+                Cancel
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={handleSubmit}
+              disabled={isPending || !input.trim()}
+              className="flex-1 rounded-lg bg-blue-500 px-4 py-3 disabled:opacity-50"
+            >
+              <Text className="text-center font-semibold text-white">
+                {isPending ? 'Saving...' : 'Save'}
+              </Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
 
 export default function EntryNotes({
   notes,
@@ -16,64 +109,97 @@ export default function EntryNotes({
   accountId: string;
   txnId: string;
 }) {
-  const [input, setInput] = useState('');
+  const [modalVisible, setModalVisible] = useState(false);
   const router = useRouter();
   const { mutateAsync: addNote, isPending } = useAddNote();
+  const { data: profile } = useGetProfile();
+  const currentUserId = profile?.data?.id;
 
-  // Dummy handler for sending a note
-  const handleSend = useCallback(() => {
-    toast.promise(
-      addNote({
-        accountId: accountId,
-        content: input,
-        txnId: txnId,
-      }),
-      {
-        success: () => {
-          router.back();
-          return 'Note added';
-        },
-        loading: 'Adding note...',
-        error: (err: any) => err?.response.data.message ?? 'Failed to add note',
-      }
+  const handleSend = useCallback(
+    (content: string) => {
+      toast.promise(
+        addNote({
+          accountId: accountId,
+          content,
+          txnId: txnId,
+        }),
+        {
+          success: () => {
+            setModalVisible(false);
+            router.back();
+            return 'Note added';
+          },
+          loading: 'Adding note...',
+          error: (err: any) =>
+            err?.response.data.message ?? 'Failed to add note',
+        }
+      );
+    },
+    [accountId, addNote, router, txnId]
+  );
+
+  const renderMessage = ({ item }: { item: TransactionNote }) => {
+    const isCurrentUser = item.from.id === currentUserId;
+
+    return (
+      <View
+        className={`mb-3 flex-row ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
+      >
+        <View
+          className={`max-w-[75%] ${isCurrentUser ? 'items-end' : 'items-start'}`}
+        >
+          {!isCurrentUser && (
+            <Text className="mb-1 ml-3 text-xs font-semibold text-gray-600">
+              {item.from.firstName}
+            </Text>
+          )}
+          <View
+            className={`rounded-2xl px-4 py-2 ${isCurrentUser
+                ? 'rounded-tr-sm bg-blue-500'
+                : 'rounded-tl-sm bg-gray-200'
+              }`}
+          >
+            <Text
+              className={`${isCurrentUser ? 'text-white' : 'text-gray-900'}`}
+            >
+              {item.content}
+            </Text>
+          </View>
+          <Text
+            className={`mt-1 text-xs text-gray-500 ${isCurrentUser ? 'mr-2' : 'ml-2'}`}
+          >
+            {format(new Date(item.createdAt), 'MMM d, h:mm a')}
+          </Text>
+        </View>
+      </View>
     );
-    setInput('');
-  }, [accountId, addNote, input, txnId]);
+  };
 
   return (
-    <View className="mb-6 flex-1 justify-end">
-      <Text className="m-3 text-lg font-bold">Notes</Text>
+    <View className="mb-6 flex-1">
       <FlatList
         data={notes}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View className={`mb-2 border-b border-gray-200`}>
-            <View className="flex-col items-start justify-between gap-y-2 py-2">
-              <View className="flex w-full flex-row items-center justify-between">
-                <Text className="mr-2 font-bold">{item.from.firstName}:</Text>
-                <Text className="text-xs text-gray-500">
-                  {format(new Date(item.createdAt), 'MMM d, yyyy, p')}
-                </Text>
-              </View>
-              <View className="flex-1 flex-row items-start">
-                <Text className="flex-1">{item.content}</Text>
-              </View>
-            </View>
-          </View>
-        )}
+        renderItem={renderMessage}
         className="flex-1 px-3 pb-3"
+        inverted={false}
+        contentContainerStyle={{ paddingBottom: 8 }}
       />
-      <View className="flex-row items-center rounded-lg bg-gray-50 p-3 drop-shadow-md">
-        <TextInput
-          className="mr-2 flex-1 rounded border border-gray-300 bg-white p-2"
-          value={input}
-          onChangeText={setInput}
-          placeholder="Type a note..."
-        />
-        <Pressable onPress={handleSend} disabled={!input.trim() || isPending}>
-          <SendIcon size={24} />
+      <View className="border-t border-gray-200 bg-white p-3">
+        <Pressable
+          onPress={() => setModalVisible(true)}
+          className="rounded-lg bg-blue-500 px-4 py-3"
+        >
+          <Text className="text-center font-semibold text-white">Add Note</Text>
         </Pressable>
       </View>
+
+      <AddNoteModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        onSubmit={handleSend}
+        isPending={isPending}
+      />
     </View>
   );
 }

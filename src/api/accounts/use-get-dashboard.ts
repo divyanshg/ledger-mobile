@@ -46,3 +46,27 @@ export const useGetDashboard = createQuery<Response, Variables, AxiosError>({
   //   pendingCheques: 0,
   // },
 });
+
+type MetricVariables = {
+  from?: string;
+  to?: string;
+  metricType: string;
+};
+
+export const useGetDashboardMetrics = createQuery<
+  Response,
+  MetricVariables,
+  AxiosError
+>({
+  queryKey: ['dashboard-metrics'],
+  fetcher: (variables) => {
+    const params = new URLSearchParams();
+    if (variables.from) params.append('from', variables.from);
+    if (variables.to) params.append('to', variables.to);
+    if (variables.metricType) params.append('metricType', variables.metricType);
+
+    return api
+      .get(`/accounts/dashboard-metrics?${params.toString()}`)
+      .then((response) => response.data.data);
+  },
+});

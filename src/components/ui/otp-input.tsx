@@ -109,7 +109,7 @@ export const OtpInput = ({
       {error && (
         <Text
           testID={testID ? `${testID}-error` : undefined}
-          className="mt-[8px] text-[14px] text-brand-error"
+          className="text-brand-error mt-[8px] text-[14px]"
         >
           {error}
         </Text>
