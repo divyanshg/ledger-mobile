@@ -3,7 +3,14 @@ import axios, { type InternalAxiosRequestConfig } from 'axios';
 
 import { useAuth } from '@/lib';
 
-const publicRoutes = ['verify-otp', 'send-otp', 'login', 'refresh'];
+const publicRoutes = [
+  'verify-otp',
+  'send-otp',
+  'login',
+  'refresh',
+  'forgot-password',
+  'reset-password-otp',
+];
 
 const api = axios.create({
   baseURL: Env.API_URL,

@@ -17,7 +17,7 @@ export default function ChangeHistory({
       {/* <Text className="my-3 text-lg font-bold">Change History</Text> */}
       <View className="flex-1">
         <FlashList
-          data={history}
+          data={history.reverse()}
           keyExtractor={({ id }) => id}
           renderItem={({ item }) => <HistoryItem {...item} />}
           estimatedItemSize={70}

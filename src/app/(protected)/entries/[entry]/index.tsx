@@ -2,6 +2,7 @@
 import { format } from 'date-fns';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import {
+  CheckCircle,
   ChevronLeft,
   CreditCard,
   Edit2,
@@ -23,16 +24,19 @@ import {
   ScrollView,
 } from 'react-native';
 
-import { type LedgerEntry, useGetEntry } from '@/api/ledger';
+import { type LedgerEntry, useApproveTxn, useGetEntry } from '@/api/ledger';
 import ChangeHistory from '@/components/entry-details/change-history';
 import EntryNotes from '@/components/entry-details/notes';
-import { BaseView, Text, View } from '@/components/ui';
+import { BaseView, Button, Text, View } from '@/components/ui';
+import { useRoles } from '@/lib/providers/roles-provider';
 import { formatAmount } from '@/lib/utils';
 
 function EntryDetails() {
   const router = useRouter();
   const params = useLocalSearchParams<{ entry: string }>();
   const initialEntry = JSON.parse(params.entry) as unknown as LedgerEntry;
+  const { roles } = useRoles();
+  const isAdmin = roles?.includes('ADMIN');
 
   const {
     data: entryData,
@@ -46,6 +50,15 @@ function EntryDetails() {
   const entry = entryData || initialEntry;
   const isCredit = Number(entry.credit) > 0;
   const [activeTab, setActiveTab] = useState('history');
+
+  const approveMutation = useApproveTxn();
+
+  const handleApprove = useCallback(() => {
+    approveMutation.mutate({
+      txnId: entry.id,
+      accountId: entry.accountId,
+    });
+  }, [approveMutation, entry.id, entry.accountId]);
 
   const onRefresh = useCallback(() => refetch(), [refetch]);
 
@@ -123,8 +136,7 @@ function EntryDetails() {
         >
           {/* Main Card */}
           <View
-            className={`m-4 mx-0 overflow-hidden rounded-[12px] p-6 shadow-lg ${isCredit ? 'bg-[#10b981]' : 'bg-red-500'
-              }`}
+            className={`m-4 mx-0 overflow-hidden rounded-[12px] p-6 shadow-lg ${isCredit === isAdmin ? 'bg-[#10b981]' : 'bg-red-500'}`}
           >
             <View className="flex-row items-start justify-between">
               <View className="rounded-full bg-white/20 px-4 py-1.5">
@@ -162,24 +174,37 @@ function EntryDetails() {
               <Text className="text-xs font-bold uppercase tracking-widest text-gray-500">
                 Details
               </Text>
-              <Link
-                href={{
-                  pathname: `/entries/[entry]/edit`,
-                  params: { entry: JSON.stringify(entry) },
-                }}
-                asChild
-              >
-                <Pressable className="flex-row items-center rounded-full bg-[#fff5f0] px-4 py-1.5">
-                  <Edit2 size={14} color="#f97316" />
-                  <Text className="ml-2 text-sm font-bold text-[#f97316]">
-                    Edit
+              {isAdmin ? (
+                <Link
+                  href={{
+                    pathname: `/entries/[entry]/edit`,
+                    params: { entry: JSON.stringify(entry) },
+                  }}
+                  asChild
+                >
+                  <Pressable className="flex-row items-center rounded-full bg-[#fff5f0] px-4 py-1.5">
+                    <Edit2 size={14} color="#f97316" />
+                    <Text className="ml-2 text-sm font-bold text-[#f97316]">
+                      Edit
+                    </Text>
+                  </Pressable>
+                </Link>
+              ) : !entry.isApproved ? (
+                <Button
+                  onPress={handleApprove}
+                  disabled={approveMutation.isPending}
+                  className="flex-row items-center rounded-full px-4 py-1.5"
+                >
+                  <CheckCircle size={14} color="#10b981" />
+                  <Text className="ml-2 text-sm font-bold text-[#10b981]">
+                    {approveMutation.isPending ? 'Approving...' : 'Approve'}
                   </Text>
-                </Pressable>
-              </Link>
+                </Button>
+              ) : null}
             </View>
 
             {/* Info Rows */}
-            <View className="gap-y-3">
+            <View className="gap-y-2">
               <DetailRow>
                 <DetailRow.Icon>
                   <Receipt size={20} color="#a855f7" />
@@ -271,7 +296,7 @@ const DetailRow = ({
   column?: boolean;
 }) => (
   <View
-    className={`rounded-2xl bg-[#f8fafc] p-4 ${column ? '' : 'flex-row items-center'
+    className={`rounded-2xl bg-[#f8fafc] p-2 ${column ? '' : 'flex-row items-center'
       }`}
   >
     {children}

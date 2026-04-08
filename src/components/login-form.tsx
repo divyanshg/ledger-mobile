@@ -1,7 +1,8 @@
 /* eslint-disable max-lines-per-function */
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { Text, TextInput } from 'react-native';
+import { Text, TextInput, TouchableOpacity } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,7 +12,6 @@ import { Button, ControlledInput, Select, View } from '@/components/ui';
 export type EmailFormData = {
   email: string;
   password: string;
-  role: string;
 };
 
 export type LoginFormProps = {
@@ -26,6 +26,7 @@ export const LoginForm = ({
   isLoggingIn,
 }: LoginFormProps) => {
   const { control, handleSubmit } = useFormContext<any>();
+  const router = useRouter();
 
   return (
     <View className="flex-1 bg-brand-blue">
@@ -81,7 +82,7 @@ export const LoginForm = ({
                       name="phoneNumber"
                       render={({ field: { onChange, onBlur, value } }) => (
                         <View className="flex-row items-center gap-x-2 rounded-2xl border-0 bg-slate-50 px-4">
-                          <Text className="text-lg font-medium text-slate-700">
+                          <Text className="font-medium text-slate-700">
                             +91
                           </Text>
                           <TextInput
@@ -95,10 +96,10 @@ export const LoginForm = ({
                               onChange(cleaned);
                             }}
                             value={value}
-                            placeholder="9876543210"
+                            placeholder="Enter your mobile number"
                             keyboardType="phone-pad"
                             maxLength={10}
-                            className="flex-1 py-5 text-lg font-medium text-slate-900"
+                            className="flex-1 py-4 font-medium text-slate-900"
                           />
                         </View>
                       )}
@@ -138,9 +139,21 @@ export const LoginForm = ({
                           Forgot?
                         </Text>
                       </TouchableOpacity> */}
+                      <TouchableOpacity
+                        className="mt-2 self-end"
+                        onPress={() =>
+                          router.push(
+                            '/forgot-password?provider=email_password'
+                          )
+                        }
+                      >
+                        <Text className="text-sm font-medium text-blue-600">
+                          Forgot Password?
+                        </Text>
+                      </TouchableOpacity>
                     </View>
 
-                    <View>
+                    {/* <View>
                       <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
                         Access Role
                       </Text>
@@ -161,11 +174,11 @@ export const LoginForm = ({
                           />
                         )}
                       />
-                    </View>
+                    </View> */}
                   </>
                 )}
 
-                <View className="mt-6">
+                <View className="android:mt-6 ios:mb-6">
                   <Button
                     testID="login-button"
                     label={isLoggingIn ? 'Verifying...' : 'Login'}

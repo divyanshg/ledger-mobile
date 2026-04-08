@@ -205,7 +205,9 @@ export default function EditEntry() {
             </Text>
             <View className="h-14 items-start justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4">
               <Text className="text-base font-semibold text-slate-700">
-                {entry.type === 'PAYMENT' ? 'Payment' : 'Purchase'}
+                {entry.type === 'PAYMENT'
+                  ? 'Debit (लेना/नाम)'
+                  : 'Credit (देना/जमा)'}
               </Text>
             </View>
           </View>

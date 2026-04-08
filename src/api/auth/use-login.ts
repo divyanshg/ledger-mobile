@@ -6,7 +6,7 @@ import api from '../common/client';
 import { type APIError, type APIResponse } from '../types';
 
 type Variables = {
-  role: 'ADMIN' | 'DISTRIBUTOR' | 'USER';
+  // role: 'ADMIN' | 'DISTRIBUTOR' | 'USER';
   provider: 'phone_otp' | 'phone_password' | 'email_password';
   identifier: string;
   credential: string;

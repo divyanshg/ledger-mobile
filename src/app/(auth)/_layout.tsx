@@ -13,6 +13,8 @@ export default function AuthLayout() {
         <Stack.Screen name="phone-number" options={{ headerShown: false }} />
         <Stack.Screen name="password-login" options={{ headerShown: false }} />
         <Stack.Screen name="otp" options={{ headerShown: false }} />
+        <Stack.Screen name="signup" options={{ headerShown: false }} />
+        <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
       </Stack.Protected>
       {/* 
           When user logs in via OTP but needs to set password, 

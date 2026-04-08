@@ -100,6 +100,9 @@ export const OtpInput = ({
               {
                 writingDirection: I18nManager.isRTL ? 'rtl' : 'ltr',
                 textAlign: 'center',
+                padding: 0,
+                paddingBottom: 8,
+                includeFontPadding: false,
               },
             ])}
           />

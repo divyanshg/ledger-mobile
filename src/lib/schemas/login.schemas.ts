@@ -14,7 +14,7 @@ export type PhoneFormData = z.infer<typeof phoneSchema>;
 
 export const passwordLoginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
-  role: z.string().min(1, 'Role is required'),
+  // role: z.string().min(1, 'Role is required'),
 });
 
 export type PasswordLoginFormData = z.infer<typeof passwordLoginSchema>;

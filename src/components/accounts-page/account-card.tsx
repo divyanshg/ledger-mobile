@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -12,8 +13,16 @@ import { Image, Text } from '../ui';
 
 function getInitials(
   firstName?: string | null,
-  lastName?: string | null
+  lastName?: string | null,
+  displayName?: string | null
 ): string {
+  if (displayName) {
+    const parts = displayName.trim().split(/\s+/);
+    const first = parts[0]?.charAt(0)?.toUpperCase() || '';
+    const last =
+      parts.length > 1 ? parts[parts.length - 1]?.charAt(0)?.toUpperCase() : '';
+    return first + last || '?';
+  }
   const first = firstName?.charAt(0)?.toUpperCase() || '';
   const last = lastName?.charAt(0)?.toUpperCase() || '';
   return first + last || '?';
@@ -23,11 +32,13 @@ function AccountAvatar({
   profilePictureUrl,
   firstName,
   lastName,
+  displayName,
   onViewImage,
 }: {
   profilePictureUrl?: string | null;
   firstName?: string | null;
   lastName?: string | null;
+  displayName?: string | null;
   onViewImage?: () => void;
 }) {
   if (profilePictureUrl) {
@@ -46,7 +57,7 @@ function AccountAvatar({
 
   return (
     <Text className="text-lg font-bold text-stone-500">
-      {getInitials(firstName, lastName)}
+      {getInitials(firstName, lastName, displayName)}
     </Text>
   );
 }
@@ -61,6 +72,12 @@ function Header({
   const { roles } = useRoles();
   const userKey = roles[0] === 'USER' ? 'admin' : 'user';
   const person = account[userKey];
+  const isDeleted = !person;
+  const displayName = isDeleted
+    ? 'Deleted User'
+    : getAccountDisplayName(account, userKey);
+
+  const counterpartyRole = person?.roles?.[0] ?? userKey;
 
   return (
     <View className="flex w-full flex-row items-center">
@@ -71,18 +88,30 @@ function Header({
             profilePictureUrl={person?.profilePictureUrl}
             firstName={person?.firstName}
             lastName={person?.lastName}
+            displayName={isDeleted ? null : displayName}
             onViewImage={person?.profilePictureUrl ? onViewImage : undefined}
           />
         </View>
         <View className="flex-1 pr-3">
-          <Text
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.7}
-            className="text-xl font-bold"
+          <View className="flex-row items-center gap-2">
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              className="text-xl font-bold"
+            >
+              {displayName}
+            </Text>
+          </View>
+          {/* <View
+            className={`mb-1 self-start rounded px-1.5 py-0.5 ${counterpartyRole === 'ADMIN' ? 'bg-violet-100' : 'bg-sky-100'}`}
           >
-            {getAccountDisplayName(account, userKey)}
-          </Text>
+            <Text
+              className={`text-[7px] font-medium uppercase ${counterpartyRole === 'ADMIN' ? 'text-violet-600' : 'text-sky-600'}`}
+            >
+              {counterpartyRole}
+            </Text>
+          </View> */}
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit

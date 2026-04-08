@@ -23,7 +23,7 @@ const appIconBadgeConfig: AppIconBadgeConfig = {
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: Env.NAME,
-  description: `${Env.NAME} Mobile App`,
+  description: `${Env.NAME} - Digital ledger app for managing customer accounts, tracking purchases & payments, and sending SMS transaction notifications to customers.`,
   owner: Env.EXPO_ACCOUNT_OWNER,
   scheme: Env.SCHEME,
   slug: 'rightkhata',
@@ -33,15 +33,21 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   userInterfaceStyle: 'light',
   newArchEnabled: true,
   updates: {
-    fallbackToCacheTimeout: 0,
     url: 'https://u.expo.dev/a8161f75-741b-4490-99b6-67dfa3474877',
+    checkAutomatically: 'ON_LOAD',
+    fallbackToCacheTimeout: 0,
   },
   assetBundlePatterns: ['**/*'],
   ios: {
     supportsTablet: false,
     bundleIdentifier: Env.BUNDLE_ID,
+    runtimeVersion: '1.0.0',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      NSCameraUsageDescription:
+        'RightKhata uses the camera so you can capture profile photos and upload bill images for ledger transactions. For example, you can take a photo of a purchase bill and attach it to an entry.',
+      NSPhotoLibraryUsageDescription:
+        'RightKhata accesses your photo library so you can choose existing profile photos and bill images to attach to ledger transactions. For example, you can select a bill image from your gallery and upload it to a transaction.',
     },
     icon: {
       dark: './assets/ios-dark.png',
@@ -59,7 +65,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     edgeToEdgeEnabled: true,
     newArchEnabled: true,
     userInterfaceStyle: 'light',
-    versionCode: 1,
     package: Env.PACKAGE,
     runtimeVersion: '1.0.0',
   },
@@ -94,10 +99,21 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         fonts: ['./assets/fonts/Inter.ttf'],
       },
     ],
+    [
+      'expo-image-picker',
+      {
+        cameraPermission:
+          'RightKhata uses the camera so you can capture profile photos and upload bill images for ledger transactions. For example, you can take a photo of a purchase bill and attach it to an entry.',
+        photosPermission:
+          'RightKhata accesses your photo library so you can choose existing profile photos and bill images to attach to ledger transactions. For example, you can select a bill image from your gallery and upload it to a transaction.',
+      },
+    ],
     'expo-localization',
     'expo-router',
     ['app-icon-badge', appIconBadgeConfig],
     ['react-native-edge-to-edge'],
+    ['./plugins/with-ndk-version.js', '27.1.12297006'],
+    ['./plugins/with-16kb-libs.js'],
   ],
   extra: {
     ...ClientEnv,

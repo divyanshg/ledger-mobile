@@ -27,8 +27,9 @@ import type { APIResponse } from '@/types';
 const phoneSchema = z.object({
   phoneNumber: z
     .string()
-    .length(10, 'Enter a valid 10-digit number')
-    .regex(/^[0-9]{10}$/),
+    .min(10, 'Phone number must be 10 digits')
+    .max(10, 'Phone number must be 10 digits')
+    .regex(/^[6-9]\d{9}$/, 'Please enter a valid Indian mobile number'),
 });
 
 const createUserSchema = z
@@ -181,12 +182,14 @@ export default function AddUserPage() {
                       <TextInput
                         autoFocus
                         keyboardType="phone-pad"
-                        placeholder="00000 00000"
+                        placeholder="Enter mobile number"
                         placeholderTextColor="#9CA3AF"
                         className="flex-1 py-5 text-xl font-bold text-gray-900"
                         maxLength={10}
                         value={value}
-                        onChangeText={onChange}
+                        onChangeText={(text) =>
+                          onChange(text.replace(/[^0-9]/g, '').slice(0, 10))
+                        }
                       />
                     </View>
                     {error && (

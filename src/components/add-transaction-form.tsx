@@ -69,10 +69,7 @@ function AddTransactionForm({
   const { mutateAsync: createTransaction, isPending } = useCreateTxn();
   const {
     isSMSAvailable,
-    isDirectSmsAvailable,
-    hasPermission,
     sendTransactionSMS,
-    requestPermission,
     isLoading: isSMSLoading,
   } = useSendTransactionSMS();
 
@@ -85,7 +82,6 @@ function AddTransactionForm({
   }, [accountData?.data?.user?.authIds]);
 
   const canSendSMS = isSMSAvailable && !isSMSLoading && phoneNumber !== null;
-  const needsPermission = isDirectSmsAvailable && !hasPermission;
   const [sendSMSEnabled, setSendSMSEnabled] = useState(false);
 
   const {
@@ -104,7 +100,7 @@ function AddTransactionForm({
     LocalAttachment | Attachment | null
   >(null);
 
-  const { control, handleSubmit, watch } = useForm({
+  const { control, handleSubmit, watch, formState } = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       type: TransactionTypeEnum[txnType],
@@ -116,6 +112,8 @@ function AddTransactionForm({
       accountId,
     },
   });
+
+  const { errors } = formState;
 
   const amountValue = watch('amount');
   const billType = watch('billType');
@@ -174,10 +172,18 @@ function AddTransactionForm({
           render={({ field: { onChange, value } }) => (
             <View className="mb-4 flex flex-col items-center justify-center bg-gray-50 px-4 py-10">
               <View className="flex flex-row items-center justify-center">
-                <IndianRupee color={color} size={36} strokeWidth={2.5} />
+                <IndianRupee
+                  color={errors.amount ? '#DC2626' : color}
+                  strokeWidth={2.5}
+                  className="text-6xl"
+                />
                 <TextInput
-                  className="ml-2 h-20 text-6xl font-bold tracking-tight"
-                  style={{ color: color, minWidth: 100 }}
+                  className={`ml-2 h-20 pt-3 text-6xl font-bold tracking-tight ${errors.amount ? 'text-red-600' : ''
+                    }`}
+                  style={{
+                    color: errors.amount ? '#DC2626' : color,
+                    minWidth: 100,
+                  }}
                   placeholder="0"
                   placeholderTextColor="#D1D5DB"
                   keyboardType="decimal-pad"
@@ -194,6 +200,11 @@ function AddTransactionForm({
                   }}
                 />
               </View>
+              {errors.amount && (
+                <Text className="mt-2 text-sm font-medium text-red-600">
+                  {errors.amount.message}
+                </Text>
+              )}
             </View>
           )}
         />
@@ -206,17 +217,25 @@ function AddTransactionForm({
               name="description"
               render={({ field: { onChange, value } }) => (
                 <View className="mb-4">
-                  <Text className="mb-2 text-sm font-medium text-gray-500">
+                  <Text className="mb-2 text-sm font-medium text-gray-700">
                     Details (Item Name, Bill No)
                   </Text>
                   <TextInput
-                    className="min-h-[56px] rounded-xl bg-gray-50 px-4 py-3 text-base text-gray-900"
+                    className={`min-h-[56px] rounded-xl px-4 py-3 text-base ${errors.description
+                        ? 'border-2 border-red-600 bg-red-50'
+                        : 'bg-gray-50'
+                      }`}
                     placeholder="Enter Details"
                     placeholderTextColor="#9CA3AF"
                     multiline
                     value={value}
                     onChangeText={onChange}
                   />
+                  {errors.description && (
+                    <Text className="mt-1 text-sm font-medium text-red-600">
+                      {errors.description.message}
+                    </Text>
+                  )}
                 </View>
               )}
             />
@@ -237,6 +256,7 @@ function AddTransactionForm({
                       value={value}
                       onSelect={(v) => onChange(v)}
                       className="h-14 rounded-xl border-0 bg-gray-50"
+                      error={errors.billType?.message}
                     />
                   </View>
                 )}
@@ -276,6 +296,7 @@ function AddTransactionForm({
                         value={value}
                         onSelect={(v) => onChange(v)}
                         className="h-14 rounded-xl border-0 bg-gray-50"
+                        error={errors.paymentMode?.message}
                       />
                     </View>
                   )}
@@ -285,7 +306,7 @@ function AddTransactionForm({
 
             {/* Attachments Section */}
             <View className="mb-6 mt-2">
-              <Text className="mb-3 text-sm font-medium text-gray-500">
+              <Text className="mb-3 text-sm font-medium text-gray-700">
                 Attach Bills / Receipts
               </Text>
               <AttachmentList
@@ -318,20 +339,6 @@ function AddTransactionForm({
                     accessibilityLabel="Send SMS notification"
                   />
                 </View>
-                {needsPermission && sendSMSEnabled && (
-                  <View className="mt-3 flex flex-row items-center justify-between border-t border-gray-200 pt-3">
-                    <Text className="flex-1 pr-2 text-xs text-gray-500">
-                      Requires SMS permission for automatic sending.
-                    </Text>
-                    <Button
-                      label="Allow"
-                      variant="ghost"
-                      className="h-8 px-2"
-                      textClassName="text-sm text-blue-600 font-bold"
-                      onPress={requestPermission}
-                    />
-                  </View>
-                )}
               </View>
             )}
           </View>

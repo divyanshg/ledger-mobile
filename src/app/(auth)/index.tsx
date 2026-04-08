@@ -45,13 +45,13 @@ export default function Login() {
 
             <View className="flex-col gap-y-4">
               {/* Primary Action: Email Login */}
-              <Link href={'/email-login'} asChild>
+              {/* <Link href={'/email-login'} asChild>
                 <Button className="h-16 w-full rounded-2xl bg-brand-blue shadow-lg shadow-blue-200">
                   <Text className="text-lg font-bold text-white">
                     Login with Email
                   </Text>
                 </Button>
-              </Link>
+              </Link> */}
 
               {/* Secondary Action: Phone Login 
                  Styled as a premium 'ghost' or 'outline' button. 
@@ -59,11 +59,23 @@ export default function Login() {
               */}
               <Link href={'/phone-number'} asChild>
                 <Button
-                  className="h-16 w-full rounded-2xl border border-slate-200 bg-slate-50"
+                  className="h-16 w-full rounded-2xl border border-brand-blue bg-brand-blue"
                   variant="outline"
                 >
-                  <Text className="text-lg font-bold text-slate-700">
+                  <Text className="text-lg font-bold text-white">
                     Login with Phone Number
+                  </Text>
+                </Button>
+              </Link>
+
+              {/* Sign Up Action */}
+              <Link href={'/signup'} asChild>
+                <Button
+                  className="h-16 w-full rounded-2xl border border-blue-200 bg-blue-50"
+                  variant="outline"
+                >
+                  <Text className="text-lg font-bold text-brand-blue">
+                    Create Admin Account
                   </Text>
                 </Button>
               </Link>

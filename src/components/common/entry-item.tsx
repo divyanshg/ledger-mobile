@@ -1,12 +1,13 @@
 /* eslint-disable max-lines-per-function */
 import { format } from 'date-fns';
-import { Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Paperclip } from 'lucide-react-native';
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { type LedgerEntry } from '@/api/ledger';
-import { formatAmount, formatAmountFull } from '@/lib/utils';
+import { useRoles } from '@/lib/providers/roles-provider';
+import { formatAmountFull } from '@/lib/utils';
 
 import RoleGate from '../role-gate';
 import { Text } from '../ui';
@@ -31,6 +32,9 @@ function EntryItem({
   entry: LedgerEntry;
   clickable: boolean;
 }) {
+  const router = useRouter();
+  const { roles } = useRoles();
+  const isAdmin = roles?.includes('ADMIN');
   const shouldFlash = clickable && !entry?.isApproved;
   const flashAnim = useRef(new Animated.Value(0)).current;
 
@@ -57,27 +61,39 @@ function EntryItem({
 
   if (!entry) return null;
 
+  const creditBg = '#e4f7f1';
+  const debitBg = '#fce8e8';
+
   const creditBackgroundColor = shouldFlash
     ? flashAnim.interpolate({
       inputRange: [0, 1],
-      outputRange: ['#e4f7f1', '#fff6cc'], // light green ↔ light yellow flash
+      outputRange: [creditBg, '#fff6cc'],
     })
-    : '#e4f7f1';
+    : creditBg;
 
   const debitBackgroundColor = shouldFlash
     ? flashAnim.interpolate({
       inputRange: [0, 1],
-      outputRange: ['#fce8e8', '#fff6cc'], // light red ↔ light yellow flash
+      outputRange: [debitBg, '#fff6cc'],
     })
-    : '#fce8e8';
+    : debitBg;
 
-  const hasAttachment =
-    entry.attachments?.length && entry.attachments.length > 0;
+  const hasAttachment = (entry.attachments?.length ?? 0) > 0;
+
+  const openAttachments = () => {
+    if (!hasAttachment) return;
+    router.push({
+      pathname: '/entries/[entry]/attachments',
+      params: { entry: JSON.stringify(entry) } as any,
+    });
+  };
 
   // Pre-calculate formatted amounts to avoid running the function multiple times
   const formattedCredit = formatAmountFull(entry.credit);
   const formattedDebit = formatAmountFull(entry.debit);
-  const formattedBalance = formatAmountFull(entry.balance);
+  const formattedBalance = isAdmin
+    ? formatAmountFull(-entry.balance)
+    : formatAmountFull(entry.balance);
 
   const content = (
     <Animated.View style={[styles.container]}>
@@ -98,9 +114,17 @@ function EntryItem({
               </View>
             )}
             {hasAttachment && (
-              <View className="flex flex-row items-center gap-x-1 rounded-md text-center">
-                <Text>⋅</Text> <Paperclip size={10} />
-              </View>
+              <Pressable
+                className="flex flex-row items-center gap-x-1 rounded-md bg-slate-100 px-1.5 py-0.5"
+                hitSlop={8}
+                onPress={(event) => {
+                  event.stopPropagation?.();
+                  openAttachments();
+                }}
+              >
+                <Text>⋅</Text>
+                <Paperclip size={10} />
+              </Pressable>
             )}
           </View>
         </View>
@@ -141,7 +165,7 @@ function EntryItem({
                 },
               ]}
             >
-              {formattedCredit}
+              {!isAdmin ? formattedDebit : formattedCredit}
             </Text>
           </RoleGate>
         </Animated.View>
@@ -160,7 +184,7 @@ function EntryItem({
                 },
               ]}
             >
-              {formattedDebit}
+              {isAdmin ? formattedDebit : formattedCredit}
             </Text>
           </RoleGate>
         </Animated.View>
@@ -169,14 +193,16 @@ function EntryItem({
   );
 
   return clickable ? (
-    <Link
-      href={{
-        pathname: '/entries/[entry]',
-        params: { entry: JSON.stringify(entry) } as any,
-      }}
+    <Pressable
+      onPress={() =>
+        router.push({
+          pathname: '/entries/[entry]',
+          params: { entry: JSON.stringify(entry) } as any,
+        })
+      }
     >
       {content}
-    </Link>
+    </Pressable>
   ) : (
     <View>{content}</View>
   );

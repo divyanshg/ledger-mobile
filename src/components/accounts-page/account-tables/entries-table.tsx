@@ -89,30 +89,30 @@ export function EntryTable({
             ENTRIES
           </Text>
         </View>
-        <RoleGate allowRoles={['ADMIN']}>
+        <RoleGate allowRoles={['USER']}>
           <View className="flex w-1/2 flex-row items-center">
             <View className="flex w-1/2 flex-1 items-center justify-center">
-              <Text size="xs" className="text-[8px]">
-                DEBIT
+              <Text size="xs" className="text-center text-[8px]">
+                DEBIT{'\n'}(lena / naam)
               </Text>
             </View>
             <View className="flex w-1/2 items-center justify-center p-2">
-              <Text size="xs" className="text-[8px]">
-                CREDIT
+              <Text size="xs" className="text-center text-[8px]">
+                CREDIT{'\n'}(dena / jama)
               </Text>
             </View>
           </View>
         </RoleGate>
-        <RoleGate allowRoles={['USER']}>
+        <RoleGate allowRoles={['ADMIN']}>
           <View className="flex w-1/2 flex-row items-center">
             <View className="flex w-1/2 flex-1 items-center justify-center">
-              <Text size="xs" className="text-[8px]">
-                CREDIT
+              <Text size="xs" className="text-center text-[8px]">
+                DEBIT{'\n'}(lena / naam)
               </Text>
             </View>
             <View className="flex w-1/2 items-center justify-center p-2">
-              <Text size="xs" className="text-[8px]">
-                DEBIT
+              <Text size="xs" className="text-center text-[8px]">
+                CREDIT{'\n'}(dena / jama)
               </Text>
             </View>
           </View>

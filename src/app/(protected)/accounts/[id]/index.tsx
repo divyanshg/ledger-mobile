@@ -37,7 +37,7 @@ function AccountDetailsPage() {
     <View className="h-full flex-1">
       <StatusBar style="dark" />
       {/* Header - fixed height, doesn't grow */}
-      <View className="ios:pt-14 android:pt-[24px] shrink-0 bg-brand-blue px-[16px] pb-3">
+      <View className="ios:pt-4 android:pt-[24px] shrink-0 bg-brand-blue px-[16px] pb-3">
         {/* <ScreenHeader title="" backBtnEnabled={true} darkMode /> */}
         <AccountInfoCard
           userName={userName}

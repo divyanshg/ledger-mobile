@@ -5,7 +5,7 @@ import {
   Plus,
 } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { FILE_CONSTRAINTS } from '@/api/upload';
 import { Modal, Text, useModal } from '@/components/ui';
@@ -91,6 +91,12 @@ export function AttachmentPicker({
     setIsLoading(true);
     dismiss();
     try {
+      // On Android, the BottomSheetModal needs time to fully unwind its
+      // fragment/activity lifecycle before a native picker can be launched.
+      // Launching immediately causes the picker's activity result to be dropped.
+      if (Platform.OS === 'android') {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
       await action();
     } finally {
       setIsLoading(false);
@@ -101,7 +107,10 @@ export function AttachmentPicker({
     <>
       <AddButton
         isDisabled={isDisabled}
-        onPress={present}
+        onPress={() => {
+          Keyboard.dismiss();
+          present();
+        }}
         remainingSlots={remainingSlots}
       />
       <Modal ref={ref} title="Add Attachment" snapPoints={['55%']}>

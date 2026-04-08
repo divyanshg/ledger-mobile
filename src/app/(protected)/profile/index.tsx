@@ -2,21 +2,28 @@ import { format } from 'date-fns';
 import { Link } from 'expo-router';
 import {
   Calendar,
+  ChevronDown,
+  ChevronUp,
   ShoppingBag,
   ShoppingCart,
+  TriangleAlert,
   User as UserIcon,
 } from 'lucide-react-native';
-import React from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { toast } from 'sonner-native';
 
 import { useGetProfile } from '@/api/auth/use-get-profile';
+import { useDeleteAccount } from '@/api/users/use-delete-account';
 import LogoutBtn from '@/components/logout-btn';
 import { ProfilePicturePicker } from '@/components/profile-picture-picker';
 import RoleGate from '@/components/role-gate';
-import { BaseView, Text } from '@/components/ui';
+import { BaseView, Button, Text } from '@/components/ui';
 import { LoadingState } from '@/components/ui/loading-state';
 import ScreenHeader from '@/components/ui/screen-header';
+import { useAuth } from '@/lib';
 import { useCart } from '@/lib/stores';
+import { useCurrentUser } from '@/lib/stores/use-current-user';
 
 function ProfileInfoItem({
   icon,
@@ -42,11 +49,9 @@ function ProfileInfoItem({
 
 function ProfileHeader({
   fullName,
-  role,
   profilePictureUrl,
 }: {
   fullName: string;
-  role: string;
   profilePictureUrl?: string | null;
 }) {
   return (
@@ -177,32 +182,62 @@ function AccountInfo({ user }: { user: ProfileUser }) {
   );
 }
 
-function AccountStatus({ isActive }: { isActive: boolean }) {
-  return (
-    <View className="mb-6">
-      <Text className="mb-4 text-lg font-semibold text-gray-900">
-        Account Status
-      </Text>
-      <View className="mb-3 flex-row items-center justify-between rounded-lg border border-gray-200 bg-white p-4">
-        <Text className="text-base text-gray-700">Account Status</Text>
-        <View
-          className={`rounded-full px-3 py-1 ${isActive ? 'bg-green-100' : 'bg-red-100'}`}
-        >
-          <Text
-            className={`text-sm font-semibold ${isActive ? 'text-green-800' : 'text-red-800'}`}
-          >
-            {isActive ? 'Active' : 'Inactive'}
-          </Text>
-        </View>
-      </View>
-    </View>
-  );
-}
-
+// eslint-disable-next-line max-lines-per-function
 function ProfilePage() {
+  const [isDangerZoneOpen, setIsDangerZoneOpen] = useState(false);
+  const { signOut } = useAuth();
+  const { resetUser } = useCurrentUser();
   const { data, isLoading } = useGetProfile();
+  const { mutateAsync: deleteAccount, isPending: isDeletingAccount } =
+    useDeleteAccount();
   const { getAllCarts } = useCart();
   const user = data?.data;
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Delete account permanently?',
+      'This will permanently delete your account access in RightKhata. This action cannot be undone.',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Delete Account',
+          style: 'destructive',
+          onPress: () => {
+            Alert.alert(
+              'Final confirmation',
+              'Do you want to permanently delete your account now?',
+              [
+                {
+                  text: 'Keep Account',
+                  style: 'cancel',
+                },
+                {
+                  text: 'Yes, Delete',
+                  style: 'destructive',
+                  onPress: async () => {
+                    try {
+                      await deleteAccount();
+                      resetUser();
+                      signOut();
+                      toast.success('Account deleted successfully');
+                    } catch {
+                      toast.error('Unable to delete account', {
+                        description:
+                          'Please try again in a few moments. If the issue continues, contact support.',
+                      });
+                    }
+                  },
+                },
+              ]
+            );
+          },
+        },
+      ]
+    );
+  };
 
   const allCarts = getAllCarts();
   const totalCartsWithItems = allCarts.length;
@@ -241,7 +276,6 @@ function ProfilePage() {
       <ScrollView className="flex-1">
         <ProfileHeader
           fullName={fullName}
-          role={user.role}
           profilePictureUrl={user.profilePictureUrl}
         />
 
@@ -257,9 +291,43 @@ function ProfilePage() {
           <ActiveCarts carts={allCarts} />
         </RoleGate>
 
-        {/* <AccountStatus isActive={user.isActive} /> */}
         <View className="mb-8">
           <LogoutBtn />
+        </View>
+
+        {/* <AccountStatus isActive={user.isActive} /> */}
+        <View className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <Pressable
+            onPress={() => setIsDangerZoneOpen((prev) => !prev)}
+            className="flex-row items-center justify-between rounded-md border border-amber-300 bg-amber-100 p-3"
+          >
+            <View className="flex-row items-center gap-2">
+              <TriangleAlert size={16} color="#92400e" />
+              <Text className="text-sm font-semibold text-amber-900">
+                Danger Zone
+              </Text>
+            </View>
+            {isDangerZoneOpen ? (
+              <ChevronUp size={18} color="#92400e" />
+            ) : (
+              <ChevronDown size={18} color="#92400e" />
+            )}
+          </Pressable>
+
+          {isDangerZoneOpen ? (
+            <View className="mt-3">
+              <Text className="mb-2 text-xs text-amber-800">
+                This action is permanent and cannot be undone.
+              </Text>
+              <Button
+                onPress={handleDeleteAccount}
+                label="Delete Account Permanently"
+                variant="destructive"
+                loading={isDeletingAccount}
+                className="h-12"
+              />
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </BaseView>

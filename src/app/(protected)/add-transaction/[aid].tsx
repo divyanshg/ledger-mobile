@@ -7,6 +7,17 @@ import { colors, Text } from '@/components/ui';
 import ScreenHeader from '@/components/ui/screen-header';
 import { TransactionTypeEnum } from '@/types';
 
+function getNewTxnType(_enum: string) {
+  switch (_enum) {
+    case '0':
+      return 'Credit (देना/जमा)';
+    case '1':
+      return 'Debit (लेना/नाम)';
+    default:
+      return 'Unknown';
+  }
+}
+
 function AddTransactionPage() {
   const { id, txnType } = useLocalSearchParams<any>() as {
     id: string;
@@ -32,7 +43,7 @@ function AddTransactionPage() {
       <View className="ios:pt-[16px] android:pt-[24px] h-auto bg-white px-[16px] pb-4">
         <ScreenHeader title="" className="-mb-2" />
         <Text className="text-2xl font-semibold capitalize" style={{ color }}>
-          Add {TransactionTypeEnum[txnType].toLowerCase()}
+          Add {getNewTxnType(txnType).toLowerCase()}
         </Text>
       </View>
       <AddTransactionForm txnType={txnType} color={color} accountId={id} />

@@ -58,7 +58,7 @@ export default function CommitteesPage() {
   return (
     <View className="h-screen w-full">
       <StatusBar style="dark" />
-      <View className="ios:pt-14 android:pt-[24px] h-auto bg-brand-blue px-[16px] pb-4">
+      <View className="ios:pt-4 android:pt-[24px] h-auto bg-brand-blue px-[16px] pb-4">
         <DashboardHeader
           title="Committees"
           description="Manage committees and their members"

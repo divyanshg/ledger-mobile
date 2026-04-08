@@ -120,7 +120,7 @@ function AddInterestForm({
             render={({ field: { onChange, value }, fieldState: { error } }) => (
               <View className="mb-4">
                 <Text className="mb-2 text-sm font-medium">
-                  Interest Rate (per period)
+                  Interest Amount (per period)
                 </Text>
                 <View
                   className="shadow-xs flex flex-row items-center justify-start gap-x-2 rounded-xl border bg-white px-4"
@@ -129,7 +129,7 @@ function AddInterestForm({
                   <IndianRupee color={color} />
                   <TextInput
                     className="h-14 flex-1 bg-white py-2"
-                    placeholder="Enter interest rate"
+                    placeholder="Enter interest amount"
                     keyboardType="numeric"
                     value={value ? String(value) : ''}
                     onChangeText={(text) => onChange(Number(text))}

@@ -7,7 +7,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
 
-import { Button, Select } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { useOtpTimer } from '@/lib';
 
 import { OtpInput } from '../ui/otp-input';
@@ -18,7 +18,7 @@ const otpSchema = z.object({
     .min(6, 'OTP must be at least 6 digits')
     .max(6, 'OTP must be at most 6 digits')
     .regex(/^\d+$/, 'OTP must contain only numbers'),
-  role: z.string().min(1, 'Role is required'),
+  // role: z.string().min(1, 'Role is required'),
 });
 
 type OtpFormData = z.infer<typeof otpSchema>;
@@ -39,7 +39,7 @@ export default function OtpForm({ onSubmit, isLoading, error }: OtpFormProps) {
     mode: 'onChange',
     defaultValues: {
       otp: '',
-      role: 'USER',
+      // role: 'USER',
     },
   });
 
@@ -99,8 +99,8 @@ export default function OtpForm({ onSubmit, isLoading, error }: OtpFormProps) {
                       onChangeOtp={onChange}
                       value={value}
                       error={errors.otp?.message || error}
-                      // Assuming your OtpInput component accepts className or style,
-                      // ensuring it looks big and tappable
+                    // Assuming your OtpInput component accepts className or style,
+                    // ensuring it looks big and tappable
                     />
                   )}
                 />
@@ -124,11 +124,10 @@ export default function OtpForm({ onSubmit, isLoading, error }: OtpFormProps) {
                     disabled={!canResend || isLoading}
                   >
                     <Text
-                      className={`font-bold ${
-                        canResend && !isLoading
-                          ? 'text-brand-blue'
-                          : 'text-slate-400'
-                      }`}
+                      className={`font-bold ${canResend && !isLoading
+                        ? 'text-brand-blue'
+                        : 'text-slate-400'
+                        }`}
                     >
                       {canResend
                         ? 'Resend'
@@ -141,7 +140,7 @@ export default function OtpForm({ onSubmit, isLoading, error }: OtpFormProps) {
               {/* Form Inputs */}
               <View className="gap-y-6">
                 {/* Role Selector */}
-                <View>
+                {/* <View>
                   <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Confirm Role
                   </Text>
@@ -162,7 +161,7 @@ export default function OtpForm({ onSubmit, isLoading, error }: OtpFormProps) {
                       />
                     )}
                   />
-                </View>
+                </View> */}
 
                 {/* Action Button */}
                 <View className="mt-2">

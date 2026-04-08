@@ -8,7 +8,9 @@ type AccountUser = Pick<
   | 'middleName'
   | 'authIds'
   | 'profilePictureUrl'
->;
+> & {
+  roles: string[];
+};
 
 export interface Account {
   user: AccountUser;

@@ -31,7 +31,6 @@ export default function EmailLogin() {
   const onSubmit = (formData: EmailFormData) => {
     loginUser(
       {
-        role: formData.role as any,
         provider: 'email_password',
         identifier: formData.email,
         credential: formData.password,

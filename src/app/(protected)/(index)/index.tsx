@@ -6,6 +6,7 @@ import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { useGetAccounts } from '@/api/accounts';
+import { useGetOverview } from '@/api/accounts/use-get-overview';
 import AccountCard from '@/components/accounts-page/account-card';
 import AddCustomerBtn from '@/components/dashboard/add-customer-btn';
 import BalanceCard from '@/components/dashboard/balance-card';
@@ -16,7 +17,13 @@ import SearchInput from '@/components/ui/search';
 
 export default function AccountsPage() {
   const { data, isLoading, error, refetch, isRefetching } = useGetAccounts();
+  const { refetch: refetchOverview } = useGetOverview();
   const [searchQuery, setSearchQuery] = useState('');
+
+  const handleRefresh = () => {
+    refetch();
+    refetchOverview();
+  };
 
   const accounts = useMemo(() => data?.data ?? [], [data]);
 
@@ -61,7 +68,7 @@ export default function AccountsPage() {
     // Changed h-screen to flex-1 for better device compatibility
     <View className="w-full flex-1 bg-brand-blue">
       <StatusBar style="dark" />
-      <View className="ios:pt-14 android:pt-[24px] bg-brand-blue px-2 pb-4">
+      <View className="ios:pt-4 android:pt-[24px] bg-brand-blue px-2 pb-4">
         <DashboardHeader />
         <BalanceCard />
       </View>
@@ -80,7 +87,7 @@ export default function AccountsPage() {
             renderItem={({ item }) => <AccountCard {...item} />}
             estimatedItemSize={70}
             ListEmptyComponent={<EmptyList isLoading={isLoading} />}
-            onRefresh={refetch}
+            onRefresh={handleRefresh}
             refreshing={isRefetching}
             // Added padding inside the list itself so the last item isn't hidden under your tabs
             contentContainerStyle={{ paddingBottom: 80 }}

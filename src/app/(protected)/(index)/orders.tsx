@@ -155,7 +155,7 @@ export default function Orders() {
 
   return (
     <View className="h-screen w-full">
-      <View className="ios:pt-14 android:pt-[24px] h-auto bg-brand-blue px-[16px] pb-4">
+      <View className="ios:pt-4 android:pt-[24px] h-auto bg-brand-blue px-[16px] pb-4">
         <DashboardHeader title="Orders" description="Track and manage orders" />
         {/* Summary Card */}
         <View className="flex min-h-[100px] flex-row items-center justify-between rounded-xl bg-white p-4">

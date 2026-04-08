@@ -29,7 +29,7 @@ function formatDate(date: Date): string {
 export function generateTransactionSMS(data: TransactionSMSData): string {
   const { type, amount, description, date = new Date() } = data;
 
-  const typeLabel = type === 'PURCHASE' ? 'Purchase' : 'Payment';
+  const typeLabel = type === 'PURCHASE' ? 'Credit' : 'Debit';
   const formattedAmount = formatAmount(amount);
   const formattedDate = formatDate(date);
 

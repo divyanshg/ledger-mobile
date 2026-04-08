@@ -28,6 +28,7 @@ interface ReportItemDef {
   icon: React.ElementType;
   category: ReportCategory;
   metricKey: string; // The original key for the API/Drilldown
+  color: 'green' | 'red' | 'blue';
 }
 
 // Mapped your original dashboard items to this new list structure
@@ -35,27 +36,30 @@ const REPORT_DATA: ReportItemDef[] = [
   // --- Bills Category ---
   {
     id: 'bill-1',
-    title: 'Total purchases',
-    subtitle: 'The total number of purchase transactions recorded.',
+    title: 'Total credits',
+    subtitle: 'The total number of credit transactions recorded.',
     icon: Receipt,
     category: 'Bills',
     metricKey: 'TOTAL_PURCHASES',
+    color: 'blue',
   },
   {
     id: 'bill-2',
-    title: 'Total purchases (amount)',
-    subtitle: 'The total monetary value of all purchase transactions.',
+    title: 'Total credits (amount)',
+    subtitle: 'The total monetary value of all credit transactions.',
     icon: Banknote,
     category: 'Bills',
     metricKey: 'TOTAL_PURCHASES', // Note: Same key, formatted differently in detail view
+    color: 'red',
   },
   {
     id: 'bill-3',
-    title: 'Total payments (amount)',
-    subtitle: 'The total monetary value of all payment transactions.',
+    title: 'Total debits (amount)',
+    subtitle: 'The total monetary value of all debit transactions.',
     icon: Banknote,
     category: 'Bills',
     metricKey: 'TOTAL_PAYMENTS',
+    color: 'green',
   },
   {
     id: 'bill-4',
@@ -64,6 +68,7 @@ const REPORT_DATA: ReportItemDef[] = [
     icon: FileText,
     category: 'Bills',
     metricKey: 'PENDING_CHEQUES',
+    color: 'red',
   },
 
   // --- Entries Category ---
@@ -74,6 +79,7 @@ const REPORT_DATA: ReportItemDef[] = [
     icon: Clock,
     category: 'Entries',
     metricKey: 'PENDING_ENTRIES',
+    color: 'red',
   },
   {
     id: 'entry-2',
@@ -82,6 +88,7 @@ const REPORT_DATA: ReportItemDef[] = [
     icon: CheckCircle,
     category: 'Entries',
     metricKey: 'COMPLETED_ENTRIES',
+    color: 'green',
   },
   {
     id: 'entry-3',
@@ -90,6 +97,7 @@ const REPORT_DATA: ReportItemDef[] = [
     icon: Lock,
     category: 'Entries',
     metricKey: 'FINAL_ENTRIES',
+    color: 'blue',
   },
 
   // --- GST Category ---
@@ -100,6 +108,7 @@ const REPORT_DATA: ReportItemDef[] = [
     icon: FileBarChart,
     category: 'GST',
     metricKey: 'GST_ENTRIES',
+    color: 'blue',
   },
   {
     id: 'gst-2',
@@ -108,6 +117,7 @@ const REPORT_DATA: ReportItemDef[] = [
     icon: BookOpen,
     category: 'GST',
     metricKey: 'NON_GST_ENTRIES',
+    color: 'blue',
   },
 ];
 
@@ -133,7 +143,7 @@ export default function Dashboard() {
   const handlePress = (item: ReportItemDef) => {
     // Navigate to the metrics page with the specific key
     router.push(
-      `/dashboard-metrics?metricType=${item.metricKey}&title=${item.title}`
+      `/dashboard-metrics?metricType=${item.metricKey}&title=${item.title}&color=${item.color}`
     );
   };
 
@@ -160,11 +170,10 @@ export default function Dashboard() {
               <Pressable
                 key={tab}
                 onPress={() => setActiveTab(tab)}
-                className={`rounded-full border px-5 py-1.5 ${
-                  isActive
+                className={`rounded-full border px-5 py-1.5 ${isActive
                     ? 'border-[#0056D2] bg-white'
                     : 'border-gray-300 bg-white'
-                }`}
+                  }`}
               >
                 <Text
                   className={
@@ -200,7 +209,13 @@ export default function Dashboard() {
                       <View className="mr-3 p-0">
                         <item.icon
                           size={24}
-                          color="#0056D2"
+                          color={
+                            item.color === 'green'
+                              ? '#39824E'
+                              : item.color === 'red'
+                                ? '#b91c1c'
+                                : '#0056D2'
+                          }
                           strokeWidth={1.5}
                         />
                       </View>

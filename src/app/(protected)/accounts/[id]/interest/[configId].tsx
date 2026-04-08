@@ -1,7 +1,7 @@
 /* eslint-disable max-lines-per-function */
 import { FlashList } from '@shopify/flash-list';
 import { skipToken } from '@tanstack/react-query';
-import { format } from 'date-fns';
+import { differenceInDays, differenceInMonths, format } from 'date-fns';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Calendar,
@@ -40,12 +40,37 @@ import { Modal, useModal } from '@/components/ui/modal';
 import { NotFoundState } from '@/components/ui/not-found-state';
 import { formatAmount } from '@/lib';
 
+function computeTotalTillDate(config: InterestConfiguration): {
+  totalInterest: number;
+  total: number;
+} {
+  const start = new Date(config.startDate);
+  const end = config.completedAt
+    ? new Date(config.completedAt)
+    : config.endDate
+      ? new Date(config.endDate)
+      : new Date();
+
+  const periods =
+    config.frequency === 'DAILY'
+      ? Math.max(0, differenceInDays(end, start))
+      : Math.max(0, differenceInMonths(end, start));
+
+  const totalInterest = config.interestRate * periods;
+  return {
+    totalInterest,
+    total: Number(config.principalAmount as any) + totalInterest,
+  };
+}
+
 interface InterestConfigHeaderProps {
   config: InterestConfiguration;
 }
 
 function InterestConfigHeader({ config }: InterestConfigHeaderProps) {
   const router = useRouter();
+  const isCompleted = !!config.completedAt;
+  const { totalInterest, total } = computeTotalTillDate(config);
 
   return (
     <View className="ios:pt-[16px] android:pt-[15px] shrink-0 bg-brand-blue px-[16px] pb-3">
@@ -99,12 +124,28 @@ function InterestConfigHeader({ config }: InterestConfigHeaderProps) {
 
         {/* Details */}
         <View className="space-y-2 border-t border-white/20 pt-3">
+          <View className="mb-1 flex flex-row items-center justify-between rounded-lg bg-blue-50 px-3 py-2">
+            <Text className="text-sm font-semibold text-blue-700">
+              Total ({isCompleted ? 'final' : 'till date'}):
+            </Text>
+            <Text className="text-sm font-bold text-blue-700">
+              {formatAmount(total, 'currency', 0)}
+            </Text>
+          </View>
           <View className="flex flex-row items-center justify-between">
             <Text className="text-sm font-semibold text-blue-600">
               Principal Amount:
             </Text>
             <Text className="text-sm font-semibold text-black">
               {formatAmount(config.principalAmount, 'currency', 0)}
+            </Text>
+          </View>
+          <View className="flex flex-row items-center justify-between">
+            <Text className="text-sm font-semibold text-blue-600">
+              Interest ({isCompleted ? 'total' : 'till date'}):
+            </Text>
+            <Text className="text-sm font-semibold text-emerald-600">
+              +{formatAmount(totalInterest, 'currency', 0)}
             </Text>
           </View>
           <View className="flex flex-row items-center justify-between">
@@ -284,9 +325,9 @@ function InterestConfigurationDetailsPage() {
     variables:
       accountId && configId
         ? {
-            accountId,
-            configId,
-          }
+          accountId,
+          configId,
+        }
         : skipToken,
   });
 

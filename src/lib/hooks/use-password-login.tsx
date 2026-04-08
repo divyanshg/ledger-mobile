@@ -1,5 +1,3 @@
-import { useRouter } from 'expo-router';
-
 import { useLogin } from '@/api';
 import { useAuth } from '@/lib/auth';
 
@@ -15,12 +13,12 @@ export const usePasswordLogin = () => {
   const { setUser } = useCurrentUser();
   const { signIn, phone_number, setUserExists } = useAuth();
 
-  const handleLogin = (data: { password: string; role: string }) => {
+  const handleLogin = (data: { password: string }) => {
     if (!phone_number) return;
 
     loginUser(
       {
-        role: data.role as 'ADMIN' | 'USER' | 'DISTRIBUTOR',
+        // role: data.role as 'ADMIN' | 'USER' | 'DISTRIBUTOR',
         provider: 'phone_password',
         identifier: phone_number,
         credential: data.password,

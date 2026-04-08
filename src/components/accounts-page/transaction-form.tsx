@@ -21,7 +21,7 @@ export const TransactionFormBtns = ({ accountId }: { accountId: string }) => {
     <View className="flex flex-row items-center justify-between gap-x-4">
       <Button
         label="Debit"
-        desc="(लेना)"
+        desc="(लेना/नाम)"
         className="h-14 flex-1 rounded-xl bg-emerald-600"
         variant="default"
         textClassName="font-bold text-lg"
@@ -29,7 +29,7 @@ export const TransactionFormBtns = ({ accountId }: { accountId: string }) => {
       />
       <Button
         label="Credit"
-        desc="(देना)"
+        desc="(देना/जमा)"
         className="h-14 flex-1 rounded-xl bg-red-700"
         variant="default"
         textClassName="font-bold text-lg"

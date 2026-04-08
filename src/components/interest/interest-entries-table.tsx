@@ -1,6 +1,6 @@
 /* eslint-disable max-lines-per-function */
 import { skipToken } from '@tanstack/react-query';
-import { format } from 'date-fns';
+import { differenceInDays, differenceInMonths, format } from 'date-fns';
 import { useRouter } from 'expo-router';
 import {
   CheckCircle,
@@ -21,6 +21,29 @@ import { formatAmount } from '@/lib';
 
 import { Tabs } from '../ui/tabs';
 
+function computeTotalTillDate(config: InterestConfiguration): {
+  totalInterest: number;
+  total: number;
+} {
+  const start = new Date(config.startDate);
+  const end = config.completedAt
+    ? new Date(config.completedAt)
+    : config.endDate
+      ? new Date(config.endDate)
+      : new Date();
+
+  const periods =
+    config.frequency === 'DAILY'
+      ? Math.max(0, differenceInDays(end, start))
+      : Math.max(0, differenceInMonths(end, start));
+
+  const totalInterest = config.interestRate * periods;
+  return {
+    totalInterest,
+    total: Number(config.principalAmount as any) + totalInterest,
+  };
+}
+
 interface InterestConfigCardProps {
   config: InterestConfiguration;
   onPress?: (config: InterestConfiguration) => void;
@@ -28,6 +51,7 @@ interface InterestConfigCardProps {
 
 function InterestConfigCard({ config, onPress }: InterestConfigCardProps) {
   const isCompleted = !!config.completedAt;
+  const { totalInterest, total } = computeTotalTillDate(config);
 
   return (
     <Pressable
@@ -89,10 +113,24 @@ function InterestConfigCard({ config, onPress }: InterestConfigCardProps) {
 
       {/* Details */}
       <View className="space-y-2 border-t border-gray-100 pt-3">
+        <View className="mb-1 flex flex-row items-center justify-between rounded-lg bg-blue-50 px-3 py-2">
+          <Text className="text-sm font-semibold text-blue-700">Total:</Text>
+          <Text className="text-sm font-bold text-blue-700">
+            {formatAmount(total, 'currency', 0)}
+          </Text>
+        </View>
         <View className="flex flex-row items-center justify-between">
           <Text className="text-sm text-gray-600">Principal Amount:</Text>
           <Text className="text-sm font-semibold text-gray-900">
             {formatAmount(config.principalAmount, 'currency', 0)}
+          </Text>
+        </View>
+        <View className="flex flex-row items-center justify-between">
+          <Text className="text-sm text-gray-600">
+            Interest ({isCompleted ? 'total' : 'till date'}):
+          </Text>
+          <Text className="text-sm font-semibold text-green-700">
+            +{formatAmount(totalInterest, 'currency', 0)}
           </Text>
         </View>
         <View className="flex flex-row items-center justify-between">

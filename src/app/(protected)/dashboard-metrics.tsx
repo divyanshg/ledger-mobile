@@ -19,6 +19,7 @@ import {
 import { useGetDashboardMetrics } from '@/api/accounts/use-get-dashboard';
 import { Select, Text, View } from '@/components/ui';
 import { formatAmount } from '@/lib';
+import { useRoles } from '@/lib/providers/roles-provider';
 
 export default function DashboardMetrics() {
   const router = useRouter();
@@ -33,6 +34,17 @@ export default function DashboardMetrics() {
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [filterPeriod, setFilterPeriod] = useState('all');
 
+  const reportColor = (params.color as string) ?? 'blue';
+  const amountColorClass =
+    reportColor === 'green'
+      ? 'text-green-700'
+      : reportColor === 'red'
+        ? 'text-red-600'
+        : 'text-[#0056D2]';
+
+  const { roles } = useRoles();
+  const isAdmin = roles?.includes('ADMIN');
+
   const { data, isLoading } = useGetDashboardMetrics({
     variables: {
       metricType: params.metricType as string,
@@ -46,8 +58,8 @@ export default function DashboardMetrics() {
     let filtered = data.filter((item: any) => {
       const matchesSearch = searchQuery
         ? (item.description || '')
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase())
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase())
         : true;
       return matchesSearch;
     });
@@ -393,9 +405,7 @@ export default function DashboardMetrics() {
         <View className="border-b border-gray-200 bg-white">
           <View className="flex-row items-center justify-between border-b border-gray-100 px-4 py-3">
             <Text className="text-lg font-bold text-gray-900">Net Balance</Text>
-            <Text
-              className={`text-lg font-bold ${netBalance >= 0 ? 'text-green-700' : 'text-red-600'}`}
-            >
+            <Text className={`text-lg font-bold ${amountColorClass}`}>
               {formatAmount(Math.abs(netBalance))}{' '}
               {/* {netBalance >= 0 ? 'Credit' : 'Debit'} */}
             </Text>
@@ -434,12 +444,7 @@ export default function DashboardMetrics() {
   );
 
   const renderItem = ({ item }: { item: any }) => {
-    // Determine visuals based on Credit vs Debit
-    // Adjust 'isCredit' logic to match your backend data
-    const isCredit =
-      item.type === 'CREDIT' ||
-      item.type === 'IN' ||
-      (item.amount > 0 && item.type !== 'DEBIT');
+    const itemAmountColor = 'text-[#0056D2]';
 
     return (
       <View className="flex-row border-b border-gray-100 bg-white px-4 py-3">
@@ -456,25 +461,11 @@ export default function DashboardMetrics() {
           </Text>
         </View>
 
-        {/* Right Side: Columns for Given (Red) / Got (Green) */}
-        <View className="w-[180px] flex-row">
-          {/* You Gave Column */}
-          <View className="flex-1 items-end justify-center bg-red-50/10">
-            {!isCredit && (
-              <Text className="text-sm font-bold text-red-600">
-                {formatAmount(item.amount)}
-              </Text>
-            )}
-          </View>
-
-          {/* You Got Column */}
-          <View className="flex-1 items-end justify-center bg-green-50/10 pl-2">
-            {isCredit && (
-              <Text className="text-sm font-bold text-green-700">
-                {formatAmount(item.amount)}
-              </Text>
-            )}
-          </View>
+        {/* Right Side: Amount */}
+        <View className="items-end justify-center">
+          <Text className={`text-sm font-bold ${itemAmountColor}`}>
+            {formatAmount(Math.abs(item.amount))}
+          </Text>
         </View>
       </View>
     );
@@ -484,7 +475,7 @@ export default function DashboardMetrics() {
     <View className="flex-1 bg-gray-50">
       <StatusBar style="dark" />
       {/* Navbar */}
-      <View className="ios:pt-14 android:pt-6 flex-row items-center bg-[#0056D2] px-4 pb-2">
+      <View className="ios:pt-4 android:pt-6 flex-row items-center bg-[#0056D2] px-4 pb-2">
         <TouchableOpacity onPress={() => router.back()} className="mr-4">
           <ArrowLeft color="white" size={24} />
         </TouchableOpacity>
@@ -556,11 +547,10 @@ export default function DashboardMetrics() {
           disabled={
             isGeneratingPDF || !filteredData || filteredData.length === 0
           }
-          className={`flex-row items-center justify-center rounded-lg py-3.5 shadow-lg ${
-            isGeneratingPDF || !filteredData || filteredData.length === 0
-              ? 'bg-gray-400'
-              : 'bg-[#0056D2]'
-          }`}
+          className={`flex-row items-center justify-center rounded-lg py-3.5 shadow-lg ${isGeneratingPDF || !filteredData || filteredData.length === 0
+            ? 'bg-gray-400'
+            : 'bg-[#0056D2]'
+            }`}
         >
           {isGeneratingPDF ? (
             <ActivityIndicator size="small" color="white" />

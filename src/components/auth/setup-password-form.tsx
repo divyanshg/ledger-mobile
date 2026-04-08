@@ -32,7 +32,8 @@ export function SetupPasswordForm({
     handleSubmit,
     watch,
     setValue,
-    formState: { errors, isValid },
+    trigger,
+    formState: { errors, isValid, touchedFields },
   } = useForm<SetupPasswordFormData>({
     resolver: zodResolver(setupPasswordSchema),
     mode: 'onChange',
@@ -103,10 +104,15 @@ export function SetupPasswordForm({
                       onChangeText={(v) =>
                         setValue('password', v, { shouldValidate: true })
                       }
+                      onBlur={() => {
+                        setValue('password', password, { shouldTouch: true });
+                        trigger('password');
+                      }}
                       value={password}
                       placeholder="••••••••"
                       secureTextEntry={!showPassword}
                       className="flex-1 py-5 text-base font-medium text-slate-900"
+                      style={{ color: '#0f172a' }}
                     />
                     <TouchableOpacity
                       onPress={() => setShowPassword((p) => !p)}
@@ -116,7 +122,7 @@ export function SetupPasswordForm({
                       </Text>
                     </TouchableOpacity>
                   </View>
-                  {errors.password && (
+                  {touchedFields.password && errors.password && (
                     <Text className="ml-1 mt-1 text-xs text-red-500">
                       {errors.password.message}
                     </Text>
@@ -151,14 +157,19 @@ export function SetupPasswordForm({
                     <TextInput
                       testID="confirmPassword"
                       onChangeText={(v) =>
-                        setValue('confirmPassword', v, {
-                          shouldValidate: true,
-                        })
+                        setValue('confirmPassword', v, { shouldValidate: true })
                       }
+                      onBlur={() => {
+                        setValue('confirmPassword', confirmPassword, {
+                          shouldTouch: true,
+                        });
+                        trigger('confirmPassword');
+                      }}
                       value={confirmPassword}
                       placeholder="••••••••"
                       secureTextEntry={!showConfirm}
                       className="flex-1 py-5 text-base font-medium text-slate-900"
+                      style={{ color: '#0f172a' }}
                     />
                     <TouchableOpacity onPress={() => setShowConfirm((p) => !p)}>
                       <Text className="text-sm font-medium text-blue-600">
@@ -166,7 +177,7 @@ export function SetupPasswordForm({
                       </Text>
                     </TouchableOpacity>
                   </View>
-                  {errors.confirmPassword && (
+                  {touchedFields.confirmPassword && errors.confirmPassword && (
                     <Text className="ml-1 mt-1 text-xs text-red-500">
                       {errors.confirmPassword.message}
                     </Text>

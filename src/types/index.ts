@@ -50,7 +50,7 @@ export interface User {
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
-  role: string;
+  roles: string[];
   resetRequired: boolean;
   referralCode?: {
     code: string;
@@ -66,3 +66,15 @@ export enum TransactionTypeEnum {
 }
 
 export type TransactionType = typeof TransactionTypeEnum;
+
+export type RegisterVariables = {
+  firstName: string;
+  middleName?: string | null;
+  lastName: string;
+  provider: string;
+  identifier: string;
+  password?: string;
+  email?: string;
+  role?: string;
+  referralCode?: string;
+};
