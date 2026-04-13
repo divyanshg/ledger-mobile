@@ -51,16 +51,25 @@ export default function EntryAttachmentsScreen() {
     null
   );
   const sliderRef = useRef<FlatList<Attachment>>(null);
+  // Refs prevent re-creating the callback when signedUrls state changes,
+  // which avoids concurrent duplicate fetches on Android (more frequent re-renders).
+  const signedUrlsCacheRef = useRef<Record<string, string>>({});
+  const fetchingRef = useRef<Set<string>>(new Set());
 
   const getAttachmentSignedUrl = useCallback(
     async (attachment: Attachment) => {
-      const cachedUrl = signedUrls[attachment.id];
+      const cachedUrl = signedUrlsCacheRef.current[attachment.id];
       if (cachedUrl) return cachedUrl;
 
+      // Prevent duplicate concurrent fetches for the same attachment
+      if (fetchingRef.current.has(attachment.id)) return null;
+
+      fetchingRef.current.add(attachment.id);
       setLoadingAttachmentId(attachment.id);
       try {
         const response = await getDownloadUrl({ fileKey: attachment.fileKey });
         if (!response.downloadUrl) return null;
+        signedUrlsCacheRef.current[attachment.id] = response.downloadUrl;
         setSignedUrls((prev) => ({
           ...prev,
           [attachment.id]: response.downloadUrl,
@@ -69,12 +78,13 @@ export default function EntryAttachmentsScreen() {
       } catch {
         return null;
       } finally {
+        fetchingRef.current.delete(attachment.id);
         setLoadingAttachmentId((prev) =>
           prev === attachment.id ? null : prev
         );
       }
     },
-    [getDownloadUrl, signedUrls]
+    [getDownloadUrl] // stable — no signedUrls dependency
   );
 
   const activeAttachment = attachments[activeIndex];
@@ -119,8 +129,10 @@ export default function EntryAttachmentsScreen() {
             imageUrl ? (
               <Image
                 source={{ uri: imageUrl }}
-                className="size-full"
+                recyclingKey={item.id}
+                style={{ width: '100%', height: '100%' }}
                 contentFit="contain"
+                cachePolicy="memory-disk"
               />
             ) : (
               <View className="items-center">
@@ -221,8 +233,10 @@ export default function EntryAttachmentsScreen() {
                       {isImage && thumbUri ? (
                         <Image
                           source={{ uri: thumbUri }}
-                          className="size-full"
+                          recyclingKey={`thumb-${item.id}`}
+                          style={{ width: '100%', height: '100%' }}
                           contentFit="cover"
+                          cachePolicy="memory-disk"
                         />
                       ) : isImage ? (
                         <ImageIcon size={18} color="#64748b" />

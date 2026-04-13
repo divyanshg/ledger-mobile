@@ -44,6 +44,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     runtimeVersion: '1.0.0',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      LSApplicationQueriesSchemes: ['whatsapp'],
       NSCameraUsageDescription:
         'RightKhata uses the camera so you can capture profile photos and upload bill images for ledger transactions. For example, you can take a photo of a purchase bill and attach it to an entry.',
       NSPhotoLibraryUsageDescription:
@@ -80,8 +81,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#F4F4F4',
-        image: './assets/splash-icon.png',
+        backgroundColor: '#AD2228',
+        image: './assets/transparent.png',
         imageWidth: 150,
       },
     ],

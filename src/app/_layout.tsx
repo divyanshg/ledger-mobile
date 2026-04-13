@@ -8,6 +8,12 @@ import { Stack } from 'expo-router';
 import * as Updates from 'expo-updates';
 import React, { useEffect, useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
+import Animated, {
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import FlashMessage from 'react-native-flash-message';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -54,7 +60,13 @@ loadSelectedTheme();
 
 function RootLayout() {
   const [isAppReady, setIsAppReady] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
   const { status, userExists, token } = useAuth();
+
+  const splashOpacity = useSharedValue(1);
+  const splashStyle = useAnimatedStyle(() => ({
+    opacity: splashOpacity.value,
+  }));
 
   useEffect(() => {
     // simulate asset loading
@@ -67,7 +79,15 @@ function RootLayout() {
     prepare();
   }, []);
 
-  if (!isAppReady) return <Splashscreen />;
+  useEffect(() => {
+    if (isAppReady) {
+      splashOpacity.value = withTiming(0, { duration: 600 }, (finished) => {
+        if (finished) {
+          runOnJS(setShowSplash)(false);
+        }
+      });
+    }
+  }, [isAppReady]);
 
   return (
     <Providers>
@@ -84,6 +104,14 @@ function RootLayout() {
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
+      {showSplash && (
+        <Animated.View
+          style={[StyleSheet.absoluteFill, splashStyle]}
+          pointerEvents={isAppReady ? 'none' : 'auto'}
+        >
+          <Splashscreen />
+        </Animated.View>
+      )}
     </Providers>
   );
 }

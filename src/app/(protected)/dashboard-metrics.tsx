@@ -42,8 +42,8 @@ export default function DashboardMetrics() {
         ? 'text-red-600'
         : 'text-[#0056D2]';
 
-  const { roles } = useRoles();
-  const isAdmin = roles?.includes('ADMIN');
+  const { activeRole } = useRoles();
+  const isAdmin = activeRole === 'ADMIN';
 
   const { data, isLoading } = useGetDashboardMetrics({
     variables: {
@@ -274,7 +274,7 @@ export default function DashboardMetrics() {
               <div class="summary-row">
                 <span class="summary-label">Net Balance</span>
                 <span class="summary-value ${netBalance >= 0 ? 'credit' : 'debit'}">
-                  ${formatAmount(Math.abs(netBalance))} ${netBalance >= 0 ? 'Credit' : 'Debit'}
+                  ${Number(Math.abs(netBalance)).toLocaleString()} ${netBalance >= 0 ? 'Credit' : 'Debit'}
                 </span>
               </div>
             </div>
@@ -406,7 +406,7 @@ export default function DashboardMetrics() {
           <View className="flex-row items-center justify-between border-b border-gray-100 px-4 py-3">
             <Text className="text-lg font-bold text-gray-900">Net Balance</Text>
             <Text className={`text-lg font-bold ${amountColorClass}`}>
-              {formatAmount(Math.abs(netBalance))}{' '}
+              {Number(Math.abs(netBalance)).toLocaleString()}{' '}
               {/* {netBalance >= 0 ? 'Credit' : 'Debit'} */}
             </Text>
           </View>
@@ -548,8 +548,8 @@ export default function DashboardMetrics() {
             isGeneratingPDF || !filteredData || filteredData.length === 0
           }
           className={`flex-row items-center justify-center rounded-lg py-3.5 shadow-lg ${isGeneratingPDF || !filteredData || filteredData.length === 0
-            ? 'bg-gray-400'
-            : 'bg-[#0056D2]'
+              ? 'bg-gray-400'
+              : 'bg-[#0056D2]'
             }`}
         >
           {isGeneratingPDF ? (

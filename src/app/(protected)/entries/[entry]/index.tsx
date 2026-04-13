@@ -23,11 +23,18 @@ import {
   RefreshControl,
   ScrollView,
 } from 'react-native';
+import { toast } from 'sonner-native';
 
-import { type LedgerEntry, useApproveTxn, useGetEntry } from '@/api/ledger';
+import {
+  type LedgerEntry,
+  useApproveTxn,
+  useGetEntry,
+  useMoveToFinal,
+} from '@/api/ledger';
 import ChangeHistory from '@/components/entry-details/change-history';
 import EntryNotes from '@/components/entry-details/notes';
 import { BaseView, Button, Text, View } from '@/components/ui';
+import { usePullToRefresh } from '@/lib/hooks';
 import { useRoles } from '@/lib/providers/roles-provider';
 import { formatAmount } from '@/lib/utils';
 
@@ -35,17 +42,18 @@ function EntryDetails() {
   const router = useRouter();
   const params = useLocalSearchParams<{ entry: string }>();
   const initialEntry = JSON.parse(params.entry) as unknown as LedgerEntry;
-  const { roles } = useRoles();
-  const isAdmin = roles?.includes('ADMIN');
+  const { activeRole } = useRoles();
+  const isAdmin = activeRole === 'ADMIN';
 
   const {
     data: entryData,
     refetch,
-    isRefetching,
     isLoading,
   } = useGetEntry({
     variables: { accountId: initialEntry.accountId, txnId: initialEntry.id },
   });
+
+  const { mutateAsync: moveToFinal, isPending: isMoving } = useMoveToFinal();
 
   const entry = entryData || initialEntry;
   const isCredit = Number(entry.credit) > 0;
@@ -60,12 +68,15 @@ function EntryDetails() {
     });
   }, [approveMutation, entry.id, entry.accountId]);
 
-  const onRefresh = useCallback(() => refetch(), [refetch]);
+  const { isRefreshing, onRefresh } = usePullToRefresh(refetch);
 
   const shareToWhatsApp = useCallback(async () => {
     const amount = formatAmount(entry.credit || entry.debit, 'currency', 0);
     const type = isCredit ? 'Credit' : 'Debit';
-    const date = format(new Date(entry.createdAt), 'dd MMM yyyy, hh:mm a');
+    const date = format(
+      new Date(entry.transactionDate ?? entry.createdAt),
+      'dd MMM yyyy, hh:mm a'
+    );
     const balance = formatAmount(initialEntry.balance, 'currency');
     const status = entry.isApproved ? 'Approved' : 'Pending Approval';
 
@@ -79,25 +90,30 @@ function EntryDetails() {
       `💵 Payment Mode: ${entry.paymentMode || 'CASH'}\n` +
       (entry.description ? `📝 Description: ${entry.description}\n` : '');
 
-    const url = `whatsapp://send?text=${encodeURIComponent(message)}`;
+    // Use wa.me universal link — works on both iOS and Android without
+    // LSApplicationQueriesSchemes restrictions on iOS 9+.
+    const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
 
     try {
-      const canOpen = await Linking.canOpenURL(url);
-      if (canOpen) {
-        await Linking.openURL(url);
-      } else {
-        Alert.alert(
-          'WhatsApp Not Found',
-          'Please install WhatsApp to share this transaction.',
-          [{ text: 'OK' }]
-        );
-      }
+      await Linking.openURL(url);
     } catch {
       Alert.alert('Error', 'Failed to open WhatsApp. Please try again.', [
         { text: 'OK' },
       ]);
     }
   }, [entry, isCredit, initialEntry.balance]);
+
+  const handleMoveToFinal = async () => {
+    toast.promise(
+      moveToFinal({ txnId: entry.id, accountId: entry.accountId }),
+      {
+        success: () => 'Transaction moved to final',
+        error: (err: any) =>
+          err.response?.data?.message ?? 'Failed to move to final',
+        loading: 'Moving to final...',
+      }
+    );
+  };
 
   if (isLoading) {
     return (
@@ -131,7 +147,7 @@ function EntryDetails() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={onRefresh} />
+            <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
           }
         >
           {/* Main Card */}
@@ -158,7 +174,11 @@ function EntryDetails() {
 
             <View className="mt-4 flex-row items-center">
               <Text className="text-sm font-medium text-white/90">
-                📅 {format(new Date(entry.createdAt), 'dd MMM yyyy, hh:mm a')}
+                📅{' '}
+                {format(
+                  new Date(entry.transactionDate ?? entry.createdAt),
+                  'dd MMM yyyy, hh:mm a'
+                )}
               </Text>
             </View>
             <View className="mt-4 flex-row items-center self-start rounded bg-white/20 px-4 py-1.5">
@@ -175,28 +195,43 @@ function EntryDetails() {
                 Details
               </Text>
               {isAdmin ? (
-                <Link
-                  href={{
-                    pathname: `/entries/[entry]/edit`,
-                    params: { entry: JSON.stringify(entry) },
-                  }}
-                  asChild
-                >
-                  <Pressable className="flex-row items-center rounded-full bg-[#fff5f0] px-4 py-1.5">
-                    <Edit2 size={14} color="#f97316" />
-                    <Text className="ml-2 text-sm font-bold text-[#f97316]">
-                      Edit
-                    </Text>
-                  </Pressable>
-                </Link>
+                <View className="flex flex-row items-center gap-x-2">
+                  <Link
+                    href={{
+                      pathname: `/entries/[entry]/edit`,
+                      params: { entry: JSON.stringify(entry) },
+                    }}
+                    asChild
+                  >
+                    <Button className="h-14 rounded-2xl bg-brand-blue">
+                      <Edit2 size={14} color="#fff" />
+                      <Text className="ml-2 text-sm font-bold text-[#fff]">
+                        Edit
+                      </Text>
+                    </Button>
+                  </Link>
+                  {/* Move to Final — ADMIN only, only when not already FINAL */}
+                  {entry.billType !== 'FINAL' && (
+                    <View>
+                      <Button
+                        label="Move to Final"
+                        className="h-14 rounded-2xl bg-brand-blue"
+                        textClassName="font-bold text-lg text-white"
+                        onPress={handleMoveToFinal}
+                        loading={isMoving}
+                        disabled={isMoving}
+                      />
+                    </View>
+                  )}
+                </View>
               ) : !entry.isApproved ? (
                 <Button
                   onPress={handleApprove}
                   disabled={approveMutation.isPending}
-                  className="flex-row items-center rounded-full px-4 py-1.5"
+                  className="h-14 flex-row items-center rounded-2xl bg-brand-blue"
                 >
-                  <CheckCircle size={14} color="#10b981" />
-                  <Text className="ml-2 text-sm font-bold text-[#10b981]">
+                  <CheckCircle size={14} color="#fff" />
+                  <Text className="ml-2 text-sm font-bold text-[#fff]">
                     {approveMutation.isPending ? 'Approving...' : 'Approve'}
                   </Text>
                 </Button>

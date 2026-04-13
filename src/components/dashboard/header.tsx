@@ -1,11 +1,11 @@
 import { Link } from 'expo-router';
 import { UserIcon } from 'lucide-react-native';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useGetProfile } from '@/api/auth/use-get-profile';
-import { useRoles } from '@/lib/providers/roles-provider';
 
+import { ProfileSwitcherTrigger } from '../profile-switcher';
 import { Image } from '../ui/image';
 import ScreenHeader from '../ui/screen-header';
 
@@ -19,9 +19,7 @@ function DashboardHeader({
   description = 'Manage accounts and their transactions',
 }: DashboardHeaderProps = {}) {
   const { data } = useGetProfile();
-  const { roles } = useRoles();
   const profilePictureUrl = data?.data?.profilePictureUrl;
-  const role = roles?.[0];
 
   return (
     <View className="flex flex-row justify-between">
@@ -34,10 +32,9 @@ function DashboardHeader({
       />
       <Link href={'/profile'}>
         <View className="-mt-4 flex flex-row items-center gap-x-2">
+          {/* Profile switcher — only visible when the user has multiple roles */}
           <View>
-            <Text className="mt-1 text-[10px] font-bold text-white">
-              {role}
-            </Text>
+            <ProfileSwitcherTrigger />
           </View>
           <View className="flex size-12 items-center justify-center overflow-hidden rounded-full bg-white">
             {profilePictureUrl ? (

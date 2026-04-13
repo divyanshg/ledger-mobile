@@ -13,6 +13,7 @@ import RoleGate from '@/components/role-gate';
 import { EmptyList, Text } from '@/components/ui';
 import { LoadingState } from '@/components/ui/loading-state';
 import { Tabs } from '@/components/ui/tabs';
+import { usePullToRefresh } from '@/lib/hooks';
 
 type ListItem =
   | { type: 'date'; date: string; id: string }
@@ -23,14 +24,13 @@ function groupEntriesByDate(entries: LedgerEntry[]): ListItem[] {
   let lastDate: string | null = null;
 
   entries.forEach((entry) => {
-    // Assuming entry has a 'date' or 'createdAt' field - adjust field name as needed
-    const entryDate = entry.date || entry.createdAt;
+    const entryDate = entry.transactionDate || entry.createdAt;
     if (!entryDate) {
       grouped.push({ type: 'entry', entry, id: entry.id });
       return;
     }
 
-    const dateStr = format(parseISO(entryDate), 'MMMM dd, yyyy');
+    const dateStr = format(new Date(entryDate), 'MMMM dd, yyyy');
 
     if (dateStr !== lastDate) {
       grouped.push({
@@ -51,13 +51,12 @@ export function EntryTable({
   entries,
   clickable = true,
   refetch,
-  isRefetching,
 }: {
   entries: LedgerEntry[];
   clickable?: boolean;
   refetch?: () => void;
-  isRefetching?: boolean;
 }) {
+  const { isRefreshing, onRefresh } = usePullToRefresh(refetch ?? (() => { }));
   // Calculate totals
   const totalCredit = entries.reduce(
     (sum, entry) => sum + (Number(entry.credit) || 0),
@@ -176,8 +175,8 @@ export function EntryTable({
           estimatedItemSize={70}
           ListEmptyComponent={<EmptyList isLoading={false} />}
           showsVerticalScrollIndicator={false}
-          refreshing={isRefetching}
-          onRefresh={refetch}
+          refreshing={isRefreshing}
+          onRefresh={onRefresh}
         />
       </View>
     </View>
@@ -191,7 +190,7 @@ function EntriesTable({
   accountId: string;
   interestEntries?: boolean;
 }) {
-  const { data, isLoading, refetch, isRefetching } = useGetEntries({
+  const { data, isLoading, refetch } = useGetEntries({
     variables: accountId
       ? {
         id: accountId,
@@ -199,6 +198,7 @@ function EntriesTable({
       }
       : skipToken,
   });
+  const { onRefresh } = usePullToRefresh(refetch);
   const tabs = [
     // { key: 'all', label: 'ALL' },
     { key: 'gst', label: 'GST' },
@@ -221,9 +221,9 @@ function EntriesTable({
     );
 
     return unique.sort((a, b) => {
-      const dateAStr = (a as any).date || a.createdAt;
+      const dateAStr = a.transactionDate || a.createdAt;
 
-      const dateBStr = (b as any).date || b.createdAt;
+      const dateBStr = b.transactionDate || b.createdAt;
 
       const dateA =
         typeof dateAStr === 'string'
@@ -273,11 +273,7 @@ function EntriesTable({
         </Premium>
       )}
       <View className="flex-1">
-        <EntryTable
-          entries={entriesToDisplay}
-          refetch={refetch}
-          isRefetching={isRefetching}
-        />
+        <EntryTable entries={entriesToDisplay} refetch={onRefresh} />
       </View>
     </View>
   );

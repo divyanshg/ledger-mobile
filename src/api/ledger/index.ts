@@ -5,4 +5,5 @@ export * from './use-create-txn';
 export * from './use-get-entry';
 export * from './use-get-interest-entries';
 export * from './use-get-txns';
+export * from './use-move-to-final';
 export * from './use-move-txn';

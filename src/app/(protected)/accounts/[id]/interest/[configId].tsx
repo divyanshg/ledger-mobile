@@ -18,6 +18,8 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { toast } from 'sonner-native';
 
+import { usePullToRefresh } from '@/lib/hooks';
+
 import {
   type InterestConfiguration,
   type InterestEntry,
@@ -320,7 +322,6 @@ function InterestConfigurationDetailsPage() {
     data: entriesData,
     isLoading: isLoadingEntries,
     refetch: refetchEntries,
-    isRefetching: isRefetchingEntries,
   } = useGetEntriesWithPayments({
     variables:
       accountId && configId
@@ -333,10 +334,7 @@ function InterestConfigurationDetailsPage() {
 
   const isLoading = isLoadingConfig || isLoadingEntries;
 
-  const refetch = () => {
-    refetchConfigs();
-    refetchEntries();
-  };
+  const { isRefreshing, onRefresh } = usePullToRefresh(refetchConfigs, refetchEntries);
 
   const handleRecordPayment = (entry: InterestEntry) => {
     setSelectedEntry(entry);
@@ -512,8 +510,8 @@ function InterestConfigurationDetailsPage() {
             />
           }
           showsVerticalScrollIndicator={false}
-          refreshing={isRefetchingEntries}
-          onRefresh={refetch}
+          refreshing={isRefreshing}
+          onRefresh={onRefresh}
         />
       </View>
 

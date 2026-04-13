@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Camera, IndianRupee, Package, X } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { toast } from 'sonner-native';
 
@@ -10,7 +10,7 @@ import { useAddProduct } from '@/api/products/use-add-product';
 import { BaseView, Button, Text } from '@/components/ui';
 import { Image } from '@/components/ui/image';
 import ScreenHeader from '@/components/ui/screen-header';
-import { useProductImageUpload } from '@/lib/hooks/use-product-image-upload';
+import { useMultiProductImageUpload } from '@/lib/hooks/use-multi-product-image-upload';
 
 // eslint-disable-next-line max-lines-per-function
 export default function AddProduct() {
@@ -19,14 +19,7 @@ export default function AddProduct() {
   const [price, setPrice] = useState('');
 
   const { mutate, isPending } = useAddProduct();
-  const {
-    selectedImage,
-    isUploading,
-    uploadProgress,
-    clearImage,
-    uploadImage,
-    showImageOptions,
-  } = useProductImageUpload();
+  const uploadHook = useMultiProductImageUpload();
 
   const handleSubmit = async () => {
     if (!name || !price) {
@@ -34,35 +27,22 @@ export default function AddProduct() {
       return;
     }
 
-    let imageUrl: string | undefined;
-
-    // Upload image first if selected
-    if (selectedImage) {
-      const uploadedUrl = await uploadImage();
-      if (!uploadedUrl) {
-        // Upload failed, error already shown by hook
-        return;
-      }
-      imageUrl = uploadedUrl;
-    }
+    const imageUrls = await uploadHook.uploadAllPending();
+    if (imageUrls === null) return; // upload failed, error already shown
 
     const productData = {
       name,
       description: description || undefined,
       price: Number(price),
-      image: imageUrl,
+      ...(imageUrls.length > 0 && { image: imageUrls[0], images: imageUrls }),
     };
 
     mutate(productData, {
       onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: ['products'],
-        });
-        // Reset the form fields on success
+        queryClient.invalidateQueries({ queryKey: ['products'] });
         setName('');
         setDescription('');
         setPrice('');
-        clearImage();
         toast.success('Product created successfully!');
         router.back();
       },
@@ -72,7 +52,7 @@ export default function AddProduct() {
     });
   };
 
-  const isSubmitting = isPending || isUploading;
+  const isSubmitting = isPending || uploadHook.isUploading;
 
   return (
     <BaseView className="px-0">
@@ -137,54 +117,55 @@ export default function AddProduct() {
             </View>
           </View>
 
-          {/* Product Image */}
+          {/* Product Images */}
           <View>
             <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Product Image (Optional)
+              Product Images (Optional)
             </Text>
-            <Pressable
-              onPress={showImageOptions}
-              disabled={isUploading}
-              className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white"
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 10 }}
+              className="py-1"
             >
-              {selectedImage ? (
-                <View className="relative">
+              {uploadHook.images.map((img) => (
+                <View
+                  key={img.id}
+                  className="relative size-28 overflow-hidden rounded-2xl border border-slate-200"
+                >
                   <Image
-                    source={{ uri: selectedImage.uri }}
-                    style={{ width: '100%', height: 200 }}
+                    source={{ uri: img.uri }}
+                    style={{ width: '100%', height: '100%' }}
                     contentFit="cover"
-                    transition={200}
                   />
-                  {isUploading ? (
-                    <View className="absolute inset-0 items-center justify-center bg-black/50">
-                      <ActivityIndicator size="large" color="#ffffff" />
-                      {uploadProgress > 0 && (
-                        <Text className="mt-2 text-sm font-semibold text-white">
-                          {uploadProgress}%
-                        </Text>
-                      )}
+                  {uploadHook.isUploading ? (
+                    <View className="absolute inset-0 items-center justify-center bg-black/40">
+                      <ActivityIndicator size="small" color="#fff" />
                     </View>
                   ) : (
                     <Pressable
-                      onPress={clearImage}
-                      className="absolute right-2 top-2 size-8 items-center justify-center rounded-full bg-black/50"
+                      onPress={() => uploadHook.removeImage(img.id)}
+                      className="absolute right-1 top-1 size-6 items-center justify-center rounded-full bg-black/50"
                     >
-                      <X size={18} color="white" />
+                      <X size={14} color="white" />
                     </Pressable>
                   )}
                 </View>
-              ) : (
-                <View className="h-32 items-center justify-center">
-                  <Camera size={32} color="#94a3b8" />
-                  <Text className="mt-2 text-sm text-slate-400">
-                    Tap to add product image
-                  </Text>
-                </View>
-              )}
-            </Pressable>
+              ))}
+
+              {/* Add image button */}
+              <Pressable
+                onPress={uploadHook.showAddOptions}
+                disabled={uploadHook.isUploading}
+                className="size-28 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white"
+              >
+                <Camera size={28} color="#94a3b8" />
+                <Text className="mt-1 text-[11px] text-slate-400">Add Photo</Text>
+              </Pressable>
+            </ScrollView>
           </View>
 
-          {/* Spacer */}
           <View style={{ height: 100 }} />
         </View>
 
@@ -192,7 +173,7 @@ export default function AddProduct() {
         <View className="border-t border-slate-200 bg-white p-4 pb-8">
           <Button
             label={
-              isUploading
+              uploadHook.isUploading
                 ? 'Uploading...'
                 : isPending
                   ? 'Creating...'

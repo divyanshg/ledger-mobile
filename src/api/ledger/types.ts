@@ -19,7 +19,9 @@ export type LedgerEntry = {
   editAllowed: boolean;
   isInterestEntry: boolean;
   stage: 'A' | 'B' | 'C';
-  paymentMode?: 'CASH' | 'CHEQUE';
+  paymentMode?: 'CASH' | 'CHEQUE' | 'E_TRANSFER';
+  transactionDate?: string | null;
+  isPendingDate?: boolean;
   attachments?: Attachment[];
   history: BaseTransaction[];
   notes: TransactionNote[];
@@ -47,18 +49,21 @@ export interface BaseTransaction {
   description: string;
   type: 'PURCHASE' | 'PAYMENT';
   billType: 'GST' | 'NON_GST' | 'FINAL';
-  paymentMode?: 'CASH' | 'CHEQUE';
+  paymentMode?: 'CASH' | 'CHEQUE' | 'E_TRANSFER';
   reference?: string;
   createdAt: string;
+  transactionDate?: string | null;
   accountId?: string;
 }
 
 export type AdjustedTransaction = {
   id: string;
+  accountId: string;
   amount: number;
   pending: number;
   paid: number;
   createdAt: Date;
+  transactionDate?: Date | string | null;
   description?: string;
   type: string;
   billType: string;
@@ -89,7 +94,15 @@ export type Payment = {
   accountId: string;
 };
 
+export type ChequeStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
 export type PendingCheque = {
   id: string;
-  currentVersion: BaseTransaction;
+  currentVersion: BaseTransaction & {
+    metadata?: {
+      status?: ChequeStatus;
+      reason?: string;
+      rejectedAt?: string;
+    } | null;
+  };
 };

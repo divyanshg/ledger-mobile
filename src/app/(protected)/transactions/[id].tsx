@@ -74,7 +74,10 @@ function TransactionDetails() {
           <View style={styles.summaryRow}>
             <Text style={styles.label}>Date</Text>
             <Text style={styles.value}>
-              {format(new Date(transaction.createdAt), 'dd MMM yyyy · hh:mm a')}
+              {format(
+                new Date(transaction.transactionDate ?? transaction.createdAt),
+                'dd MMM yyyy · hh:mm a'
+              )}
             </Text>
           </View>
 
@@ -151,7 +154,7 @@ function TransactionDetails() {
           </Text>
 
           {transaction.paymentAllocations.length > 0 ? (
-            transaction.paymentAllocations.map((allocation, index) => (
+            transaction.paymentAllocations.map((allocation) => (
               <PaymentAllocationItem
                 key={allocation.paymentId}
                 allocation={allocation}
@@ -280,6 +283,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#9ca3af',
     textAlign: 'center',
+  },
+  footer: {
+    padding: 16,
+    paddingBottom: 32,
+    borderTopWidth: 1,
+    borderTopColor: '#f3f4f6',
+    backgroundColor: '#fff',
   },
 });
 

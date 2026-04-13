@@ -15,21 +15,21 @@ export default function Login() {
           {/* 2. TOP SECTION: BRANDING 
              Centered logo and text against the blue background.
           */}
-          <View className="flex-1 items-center justify-center gap-y-6 pt-10">
+          <View className="flex-1 items-center justify-center pt-10">
             {/* Added a subtle shadow and rounded corners to the icon for a 'modern app' feel */}
             <View className="shadow-xl shadow-black/20">
               <Image
-                source={require('../../../assets/icon.png')}
+                source={require('../../../assets/transparent.png')}
                 resizeMode="cover"
                 className="size-48 rounded-[32px]"
               />
             </View>
 
-            <View className="items-center gap-y-4">
+            <View className="-mt-8 items-center gap-y-1">
               <Text className="text-4xl font-bold tracking-tight text-white">
                 RightKhata
               </Text>
-              <Text className="mt-2 text-lg font-medium text-white/80">
+              <Text className="text-lg font-medium text-white/80">
                 Seamless Business Finance
               </Text>
             </View>

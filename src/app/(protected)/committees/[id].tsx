@@ -33,8 +33,8 @@ export default function CommitteeDetailsPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [activeTab, setActiveTab] = useState<TabType>('members');
   const [selectedAccountIds, setSelectedAccountIds] = useState<string[]>([]);
-  const { roles } = useRoles();
-  const isAdmin = roles?.includes('ADMIN');
+  const { activeRole } = useRoles();
+  const isAdmin = activeRole === 'ADMIN';
 
   const addMemberModal = useModal();
 

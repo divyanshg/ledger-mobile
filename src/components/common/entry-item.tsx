@@ -10,20 +10,7 @@ import { useRoles } from '@/lib/providers/roles-provider';
 import { formatAmountFull } from '@/lib/utils';
 
 import RoleGate from '../role-gate';
-import { Text } from '../ui';
-
-// Helper function to keep your JSX clean
-const getDynamicFontSize = (
-  text: string,
-  defaultSize: number,
-  mediumSize: number,
-  smallSize: number
-) => {
-  const len = text.length;
-  if (len > 12) return smallSize;
-  if (len > 10) return mediumSize;
-  return defaultSize;
-};
+import { Text } from '../ui'; // Ensure your custom Text passes standard TextProps down
 
 function EntryItem({
   entry,
@@ -33,8 +20,8 @@ function EntryItem({
   clickable: boolean;
 }) {
   const router = useRouter();
-  const { roles } = useRoles();
-  const isAdmin = roles?.includes('ADMIN');
+  const { activeRole } = useRoles();
+  const isAdmin = activeRole === 'ADMIN';
   const shouldFlash = clickable && !entry?.isApproved;
   const flashAnim = useRef(new Animated.Value(0)).current;
 
@@ -88,12 +75,11 @@ function EntryItem({
     });
   };
 
-  // Pre-calculate formatted amounts to avoid running the function multiple times
   const formattedCredit = formatAmountFull(entry.credit);
   const formattedDebit = formatAmountFull(entry.debit);
   const formattedBalance = isAdmin
-    ? formatAmountFull(-entry.balance)
-    : formatAmountFull(entry.balance);
+    ? formatAmountFull(entry.balance)
+    : formatAmountFull(-entry.balance);
 
   const content = (
     <Animated.View style={[styles.container]}>
@@ -133,9 +119,10 @@ function EntryItem({
         <View className="mt-2 self-start rounded-sm bg-blue-50 p-1">
           <Text
             className="font-medium text-blue-500"
-            style={{
-              fontSize: getDynamicFontSize(formattedBalance, 12, 11, 10),
-            }} // 12 is equivalent to Tailwind's text-xs
+            style={{ fontSize: 12 }}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7} // Prevents it from getting unreadably small
           >
             Bal: {formattedBalance}
           </Text>
@@ -157,13 +144,10 @@ function EntryItem({
         >
           <RoleGate allowRoles={['ADMIN', 'USER']}>
             <Text
-              style={[
-                styles.amountText,
-                {
-                  color: '#059669',
-                  fontSize: getDynamicFontSize(formattedCredit, 15, 13, 12),
-                },
-              ]}
+              style={[styles.amountText, { color: '#059669' }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
             >
               {!isAdmin ? formattedDebit : formattedCredit}
             </Text>
@@ -176,13 +160,10 @@ function EntryItem({
         >
           <RoleGate allowRoles={['ADMIN', 'USER']}>
             <Text
-              style={[
-                styles.amountText,
-                {
-                  color: '#dc2626',
-                  fontSize: getDynamicFontSize(formattedDebit, 15, 13, 12),
-                },
-              ]}
+              style={[styles.amountText, { color: '#dc2626' }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
             >
               {isAdmin ? formattedDebit : formattedCredit}
             </Text>
@@ -221,6 +202,7 @@ const styles = StyleSheet.create({
     width: '50%',
     paddingVertical: 8,
     paddingLeft: 10,
+    paddingRight: 8, // Added a little padding so text doesn't touch the middle barrier perfectly
   },
   rightSection: {
     flexDirection: 'row',
@@ -233,6 +215,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 16,
     paddingHorizontal: 8,
+    overflow: 'hidden', // Ensures scaled text doesn't bleed out of the box limits visually
   },
   dateText: {
     fontSize: 12,

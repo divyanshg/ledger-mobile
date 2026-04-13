@@ -4,16 +4,25 @@ import {
   Calendar,
   ChevronDown,
   ChevronUp,
+  Pencil,
   ShoppingBag,
   ShoppingCart,
   TriangleAlert,
   User as UserIcon,
 } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import {
+  Alert,
+  Modal,
+  Pressable,
+  ScrollView,
+  TextInput,
+  View,
+} from 'react-native';
 import { toast } from 'sonner-native';
 
 import { useGetProfile } from '@/api/auth/use-get-profile';
+import { useUpdateName } from '@/api/users';
 import { useDeleteAccount } from '@/api/users/use-delete-account';
 import LogoutBtn from '@/components/logout-btn';
 import { ProfilePicturePicker } from '@/components/profile-picture-picker';
@@ -50,9 +59,11 @@ function ProfileInfoItem({
 function ProfileHeader({
   fullName,
   profilePictureUrl,
+  onEditName,
 }: {
   fullName: string;
   profilePictureUrl?: string | null;
+  onEditName: () => void;
 }) {
   return (
     <View className="mb-6 items-center rounded-lg bg-brand-blue p-6">
@@ -63,11 +74,170 @@ function ProfileHeader({
           editable={true}
         />
       </View>
-      <Text className="text-2xl font-bold text-white">{fullName}</Text>
-      {/* <View className="mt-2 rounded-full bg-white/20 px-4 py-1">
-        <Text className="text-sm font-semibold text-white">{role}</Text>
-      </View> */}
+      <View className="flex-row items-center gap-2">
+        <Text className="text-2xl font-bold text-white">{fullName}</Text>
+        <Pressable onPress={onEditName} hitSlop={8}>
+          <Pencil size={16} color="rgba(255,255,255,0.8)" />
+        </Pressable>
+      </View>
     </View>
+  );
+}
+
+type EditNameFormProps = {
+  initialFirstName: string;
+  initialMiddleName: string | null;
+  initialLastName: string | null;
+  onClose: () => void;
+};
+
+function EditNameFields({
+  firstName,
+  middleName,
+  lastName,
+  setFirstName,
+  setMiddleName,
+  setLastName,
+  onClose,
+  onSave,
+  isPending,
+}: {
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  setFirstName: (v: string) => void;
+  setMiddleName: (v: string) => void;
+  setLastName: (v: string) => void;
+  onClose: () => void;
+  onSave: () => void;
+  isPending: boolean;
+}) {
+  return (
+    <Pressable
+      className="w-full rounded-2xl bg-white p-6"
+      onPress={(e) => e.stopPropagation()}
+    >
+      <Text className="mb-5 text-lg font-semibold text-gray-900">
+        Edit Name
+      </Text>
+      <Text className="mb-1 text-xs text-gray-500">First Name *</Text>
+      <TextInput
+        value={firstName}
+        onChangeText={setFirstName}
+        className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900"
+        placeholder="First name"
+        autoCapitalize="words"
+      />
+      <Text className="mb-1 text-xs text-gray-500">Middle Name</Text>
+      <TextInput
+        value={middleName}
+        onChangeText={setMiddleName}
+        className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900"
+        placeholder="Middle name (optional)"
+        autoCapitalize="words"
+      />
+      <Text className="mb-1 text-xs text-gray-500">Last Name</Text>
+      <TextInput
+        value={lastName}
+        onChangeText={setLastName}
+        className="mb-6 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900"
+        placeholder="Last name (optional)"
+        autoCapitalize="words"
+      />
+      <View className="flex-row gap-3">
+        <Button
+          label="Cancel"
+          variant="outline"
+          onPress={onClose}
+          className="flex-1"
+        />
+        <Button
+          label="Save"
+          onPress={onSave}
+          loading={isPending}
+          className="flex-1"
+        />
+      </View>
+    </Pressable>
+  );
+}
+
+function EditNameForm({
+  initialFirstName,
+  initialMiddleName,
+  initialLastName,
+  onClose,
+}: EditNameFormProps) {
+  const [firstName, setFirstName] = useState(initialFirstName);
+  const [middleName, setMiddleName] = useState(initialMiddleName ?? '');
+  const [lastName, setLastName] = useState(initialLastName ?? '');
+  const { mutateAsync: updateName, isPending } = useUpdateName();
+
+  const handleSave = async () => {
+    if (!firstName.trim()) {
+      toast.error('First name is required');
+      return;
+    }
+    try {
+      await updateName({
+        firstName: firstName.trim(),
+        middleName: middleName.trim() || undefined,
+        lastName: lastName.trim() || undefined,
+      });
+      toast.success('Name updated');
+      onClose();
+    } catch {
+      toast.error('Failed to update name');
+    }
+  };
+
+  return (
+    <EditNameFields
+      firstName={firstName}
+      middleName={middleName}
+      lastName={lastName}
+      setFirstName={setFirstName}
+      setMiddleName={setMiddleName}
+      setLastName={setLastName}
+      onClose={onClose}
+      onSave={handleSave}
+      isPending={isPending}
+    />
+  );
+}
+
+function EditNameModal({
+  visible,
+  initialFirstName,
+  initialMiddleName,
+  initialLastName,
+  onClose,
+}: {
+  visible: boolean;
+  initialFirstName: string;
+  initialMiddleName: string | null;
+  initialLastName: string | null;
+  onClose: () => void;
+}) {
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <Pressable
+        className="flex-1 items-center justify-center bg-black/50 px-6"
+        onPress={onClose}
+      >
+        <EditNameForm
+          initialFirstName={initialFirstName}
+          initialMiddleName={initialMiddleName}
+          initialLastName={initialLastName}
+          onClose={onClose}
+        />
+      </Pressable>
+    </Modal>
   );
 }
 
@@ -185,6 +355,7 @@ function AccountInfo({ user }: { user: ProfileUser }) {
 // eslint-disable-next-line max-lines-per-function
 function ProfilePage() {
   const [isDangerZoneOpen, setIsDangerZoneOpen] = useState(false);
+  const [isEditNameOpen, setIsEditNameOpen] = useState(false);
   const { signOut } = useAuth();
   const { resetUser } = useCurrentUser();
   const { data, isLoading } = useGetProfile();
@@ -277,6 +448,7 @@ function ProfilePage() {
         <ProfileHeader
           fullName={fullName}
           profilePictureUrl={user.profilePictureUrl}
+          onEditName={() => setIsEditNameOpen(true)}
         />
 
         <AccountInfo user={user} />
@@ -330,6 +502,14 @@ function ProfilePage() {
           ) : null}
         </View>
       </ScrollView>
+
+      <EditNameModal
+        visible={isEditNameOpen}
+        initialFirstName={user.firstName}
+        initialMiddleName={user.middleName ?? null}
+        initialLastName={user.lastName ?? null}
+        onClose={() => setIsEditNameOpen(false)}
+      />
     </BaseView>
   );
 }

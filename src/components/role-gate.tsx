@@ -9,15 +9,22 @@ function RoleGate({
   allowRoles: string[];
   children: React.ReactNode;
 }) {
-  const { roles } = useRoles();
+  const { roles, activeRole } = useRoles();
 
-  // ✅ Check if the user has at least one allowed role
-  const isAllowed = roles?.some((role: string) => allowRoles.includes(role));
+  // When an active profile is selected, gate strictly on that profile only.
+  // When activeRole is null (initialising), fall back to checking all roles so
+  // there is no flash of "access denied" while the store hydrates.
+  const isAllowed =
+    activeRole !== null
+      ? allowRoles.includes(activeRole)
+      : roles?.some((role: string) => allowRoles.includes(role));
+
   if (!isAllowed) {
-    return null; // or return a fallback UI like <p>Access denied</p>
+    return null;
   }
 
   return children;
 }
 
 export default RoleGate;
+

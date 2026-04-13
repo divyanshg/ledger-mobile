@@ -17,7 +17,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
 
-import { useLogin, useSendOTP, useSignup } from '@/api';
+import { useCheckUser, useLogin, useSendOTP, useSignup } from '@/api';
 import { Button, Text } from '@/components/ui';
 import { OtpInput } from '@/components/ui/otp-input';
 import { useAuth, useOtpTimer } from '@/lib';
@@ -43,6 +43,7 @@ export default function SignupScreen() {
 
   const { resendTimer, canResend, resetTimer, formatTimer } = useOtpTimer();
   const { mutateAsync: sendOtp, isPending: isSendingOtp } = useSendOTP();
+  const { mutateAsync: checkUser, isPending: isCheckingUser } = useCheckUser();
   const {
     mutateAsync: loginUser,
     isPending: isLoggingIn,
@@ -83,8 +84,23 @@ export default function SignupScreen() {
 
   // --- STEP HANDLERS ---
 
-  const handlePhoneSubmit = (data: { phoneNumber: string }) => {
+  const handlePhoneSubmit = async (data: { phoneNumber: string }) => {
     const fullPhone = `+91${data.phoneNumber}`;
+
+    let userStatus: { exists: boolean; hasPassword: boolean };
+    try {
+      userStatus = await checkUser({ phoneNumber: fullPhone });
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message ?? 'Failed to verify number');
+      return;
+    }
+
+    if (userStatus.exists) {
+      toast.error('An account with this number already exists. Please log in.');
+      router.replace('/phone-number');
+      return;
+    }
+
     setPhoneNumber(fullPhone);
     sendOtp(
       { phoneNumber: fullPhone },
@@ -311,9 +327,9 @@ export default function SignupScreen() {
                   <Button
                     onPress={phoneForm.handleSubmit(handlePhoneSubmit)}
                     className="mt-8 h-16 rounded-2xl bg-brand-blue"
-                    disabled={isSendingOtp}
-                    loading={isSendingOtp}
-                    label="Send OTP"
+                    disabled={isSendingOtp || isCheckingUser}
+                    loading={isCheckingUser || isSendingOtp}
+                    label={isCheckingUser ? 'Checking...' : 'Send OTP'}
                     textClassName="text-lg font-bold"
                   />
                 </View>

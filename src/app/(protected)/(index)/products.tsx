@@ -14,6 +14,7 @@ import { Text } from '@/components/ui';
 import { LoadingState } from '@/components/ui/loading-state';
 import SearchInput from '@/components/ui/search';
 import { formatAmount } from '@/lib';
+import { usePullToRefresh } from '@/lib/hooks';
 import { useCart } from '@/lib/stores';
 
 export default function Products() {
@@ -21,7 +22,8 @@ export default function Products() {
   const bottomTabBarHeight = useBottomTabBarHeight();
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { data, error, isLoading, isRefetching, refetch } = useGetProducts();
+  const { data, error, isLoading, refetch } = useGetProducts();
+  const { isRefreshing, onRefresh } = usePullToRefresh(refetch);
   const { getTotalItems } = useCart();
   const totalItems = getTotalItems();
 
@@ -86,8 +88,8 @@ export default function Products() {
         <View className="mb-2 flex-1">
           <ProductsTable
             products={products}
-            refetch={refetch}
-            isRefetching={isRefetching}
+            refetch={onRefresh}
+            showEditButton
           />
         </View>
       </View>

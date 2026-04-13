@@ -93,8 +93,8 @@ function useOpenExternal(
         const response = await getDownloadUrl({
           fileKey: (attachment as Attachment).fileKey,
         });
-        if (response.data?.downloadUrl)
-          await Linking.openURL(response.data.downloadUrl);
+        if (response?.downloadUrl)
+          await Linking.openURL(response.downloadUrl);
       }
     } finally {
       setIsLoading(false);

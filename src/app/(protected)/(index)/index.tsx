@@ -14,16 +14,13 @@ import DashboardHeader from '@/components/dashboard/header';
 import { BaseView } from '@/components/ui';
 import { EmptyList } from '@/components/ui/list';
 import SearchInput from '@/components/ui/search';
+import { usePullToRefresh } from '@/lib/hooks';
 
 export default function AccountsPage() {
-  const { data, isLoading, error, refetch, isRefetching } = useGetAccounts();
+  const { data, isLoading, error, refetch } = useGetAccounts();
   const { refetch: refetchOverview } = useGetOverview();
   const [searchQuery, setSearchQuery] = useState('');
-
-  const handleRefresh = () => {
-    refetch();
-    refetchOverview();
-  };
+  const { isRefreshing, onRefresh: handleRefresh } = usePullToRefresh(refetch, refetchOverview);
 
   const accounts = useMemo(() => data?.data ?? [], [data]);
 
@@ -88,7 +85,7 @@ export default function AccountsPage() {
             estimatedItemSize={70}
             ListEmptyComponent={<EmptyList isLoading={isLoading} />}
             onRefresh={handleRefresh}
-            refreshing={isRefetching}
+            refreshing={isRefreshing}
             // Added padding inside the list itself so the last item isn't hidden under your tabs
             contentContainerStyle={{ paddingBottom: 80 }}
             showsVerticalScrollIndicator={false}

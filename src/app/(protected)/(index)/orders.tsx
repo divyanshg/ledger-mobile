@@ -1,13 +1,15 @@
 /* eslint-disable max-lines-per-function */
 import { FlashList } from '@shopify/flash-list';
+import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import Fuse from 'fuse.js';
 import { Calendar, Hash, Package, User } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { type Order, useGetAllOrders } from '@/api/orders/use-get-all';
 import { useGetMyOrders } from '@/api/orders/use-get-my-orders';
+import { useMarkOrderProcessed } from '@/api/orders/use-mark-order-processed';
 import DashboardHeader from '@/components/dashboard/header';
 import { Text } from '@/components/ui';
 import { LoadingState } from '@/components/ui/loading-state';
@@ -17,10 +19,19 @@ import { useRoles } from '@/lib/providers/roles-provider';
 function OrderItem({
   order,
   showUserDetails,
+  isAdmin,
 }: {
   order: Order;
   showUserDetails?: boolean;
+  isAdmin?: boolean;
 }) {
+  const queryClient = useQueryClient();
+  const { mutate: markProcessed, isPending } = useMarkOrderProcessed({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+    },
+  });
+
   const userName = order.user
     ? `${order.user.firstName} ${order.user.lastName || ''}`.trim()
     : 'Unknown User';
@@ -113,24 +124,52 @@ function OrderItem({
           </Text>
         </View>
       </View>
+
+      {isAdmin && order.status !== 'APPROVED' && (
+        <Pressable
+          className="mx-4 mb-4 items-center justify-center rounded-xl bg-emerald-500 py-2.5 active:opacity-80"
+          onPress={() => markProcessed({ orderId: order.id })}
+          disabled={isPending}
+        >
+          {isPending ? (
+            <ActivityIndicator size="small" color="#fff" />
+          ) : (
+            <Text className="text-sm font-bold text-white">
+              Mark as Processed
+            </Text>
+          )}
+        </Pressable>
+      )}
     </Pressable>
   );
 }
 
 export default function Orders() {
-  const { roles } = useRoles();
-  const isAdmin = roles?.includes('ADMIN');
+  const { activeRole } = useRoles();
+  const isAdmin = activeRole === 'ADMIN';
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { data: adminData, isLoading: adminLoading } = useGetAllOrders({
+  const {
+    data: adminData,
+    isLoading: adminLoading,
+    refetch: refetchAdmin,
+    isRefetching: isRefetchingAdmin,
+  } = useGetAllOrders({
     enabled: isAdmin,
   });
-  const { data: userData, isLoading: userLoading } = useGetMyOrders({
+  const {
+    data: userData,
+    isLoading: userLoading,
+    refetch: refetchUser,
+    isRefetching: isRefetchingUser,
+  } = useGetMyOrders({
     enabled: !isAdmin,
   });
 
   const allOrders = (isAdmin ? adminData : userData) ?? [];
   const isLoading = isAdmin ? adminLoading : userLoading;
+  const isRefreshing = isAdmin ? isRefetchingAdmin : isRefetchingUser;
+  const handleRefresh = isAdmin ? refetchAdmin : refetchUser;
 
   const fuse = useMemo(
     () =>
@@ -150,8 +189,8 @@ export default function Orders() {
 
   if (isLoading) return <LoadingState message="Fetching orders..." />;
 
-  const processed = allOrders.filter((o) => o.status === 'PROCESSED').length;
-  const pending = allOrders.filter((o) => o.status !== 'PROCESSED').length;
+  const processed = allOrders.filter((o) => o.status === 'APPROVED').length;
+  const pending = allOrders.filter((o) => o.status !== 'APPROVED').length;
 
   return (
     <View className="h-screen w-full">
@@ -192,9 +231,15 @@ export default function Orders() {
             data={data}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
-              <OrderItem order={item} showUserDetails={isAdmin} />
+              <OrderItem
+                order={item}
+                showUserDetails={isAdmin}
+                isAdmin={isAdmin}
+              />
             )}
             estimatedItemSize={180}
+            onRefresh={handleRefresh}
+            refreshing={isRefreshing}
             contentContainerStyle={{ paddingBottom: 100 }}
             ListEmptyComponent={
               <View className="mt-20 items-center justify-center">

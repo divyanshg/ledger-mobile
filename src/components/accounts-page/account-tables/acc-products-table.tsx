@@ -5,11 +5,11 @@ import { useGetForAdmin } from '@/api/products/use-get-for-admin';
 import ProductsTable from '@/components/products-table';
 
 export default function AccProductTable({ accountId }: { accountId: string }) {
-  const { data, isLoading, isRefetching, refetch } = useGetForAdmin({
+  const { data, isLoading, refetch } = useGetForAdmin({
     variables: accountId
       ? {
-          accountId,
-        }
+        accountId,
+      }
       : skipToken,
   });
 
@@ -19,7 +19,6 @@ export default function AccProductTable({ accountId }: { accountId: string }) {
     <ProductsTable
       products={data as any}
       refetch={refetch}
-      isRefetching={isRefetching}
     />
   );
 }

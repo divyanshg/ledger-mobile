@@ -10,7 +10,7 @@ import { useAccountDetails } from '@/lib/hooks/use-account-details';
 import { useRoles } from '@/lib/providers/roles-provider';
 
 function AccountDetailsPage() {
-  const { roles } = useRoles();
+  const { activeRole } = useRoles();
   const {
     account,
     transactions,
@@ -30,7 +30,7 @@ function AccountDetailsPage() {
 
   const userName = getUserName(account);
   // Show admin's picture if current user is USER, and user's picture if current user is ADMIN
-  const userKey = roles[0] === 'USER' ? 'admin' : 'user';
+  const userKey = activeRole === 'USER' ? 'admin' : 'user';
   const person = account[userKey];
 
   return (

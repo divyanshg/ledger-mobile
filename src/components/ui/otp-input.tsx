@@ -46,6 +46,18 @@ export const OtpInput = ({
   const handleChange = (text: string, index: number) => {
     if (!/^\d*$/.test(text)) return;
 
+    // Autofill / paste — spread all digits across boxes
+    if (text.length > 1) {
+      const digits = text.slice(0, length).split('');
+      const newOtp = [...digits, ...Array(length - digits.length).fill('')];
+      setOtp(newOtp);
+      onChangeOtp(newOtp.join(''));
+      const nextIndex = Math.min(digits.length, length - 1);
+      inputsRef.current[nextIndex]?.focus();
+      setActiveIndex(nextIndex);
+      return;
+    }
+
     const newOtp = [...otp];
     newOtp[index] = text[0] ?? '';
     setOtp(newOtp);
@@ -86,7 +98,9 @@ export const OtpInput = ({
             onKeyPress={(e) => handleKeyPress(e, index)}
             onFocus={() => handleFocus(index)}
             keyboardType="number-pad"
-            maxLength={1}
+            maxLength={index === 0 ? length : 1}
+            textContentType="oneTimeCode"
+            autoComplete={index === 0 ? 'sms-otp' : 'off'}
             className={cn(
               'w-[52px] h-[48px] rounded-[12px] text-center text-lg font-regular border-[2px] bg-brand-bg',
               boxClassName,

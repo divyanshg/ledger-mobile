@@ -29,6 +29,15 @@ export type Role = {
   };
 };
 
+export type UserProfile = {
+  id: string;
+  name: string;
+  isDefault: boolean;
+  role: {
+    name: string;
+  };
+};
+
 // export type User = {
 //   id: string;
 //   username: string;
@@ -51,6 +60,7 @@ export interface User {
   createdAt: Date;
   updatedAt: Date;
   roles: string[];
+  profiles: UserProfile[];
   resetRequired: boolean;
   referralCode?: {
     code: string;

@@ -9,11 +9,11 @@ import { useRoles } from '@/lib/providers/roles-provider';
 import { getAccountDisplayName } from '@/lib/utils/account-name';
 
 export function useAccountDetails() {
-  const { roles } = useRoles();
+  const { activeRole } = useRoles();
   const { id: accountId } = useLocalSearchParams<{ id: string }>();
   const { mutateAsync: createTxn, isPending } = useCreateTxn();
 
-  const userKey = roles[0] === 'USER' ? 'admin' : 'user';
+  const userKey = activeRole === 'USER' ? 'admin' : 'user';
   const reqVariables = accountId ? { id: accountId } : skipToken;
 
   const { data, isLoading } = useGetAccountById({

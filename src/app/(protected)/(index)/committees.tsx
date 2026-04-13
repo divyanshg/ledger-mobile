@@ -14,12 +14,14 @@ import RoleGate from '@/components/role-gate';
 import { BaseView, Text } from '@/components/ui';
 import { EmptyList } from '@/components/ui/list';
 import SearchInput from '@/components/ui/search';
+import { usePullToRefresh } from '@/lib/hooks';
 
 export default function CommitteesPage() {
-  const { data, isLoading, error, refetch, isRefetching } = useGetCommittees({
+  const { data, isLoading, error, refetch } = useGetCommittees({
     variables: {},
   });
   const [searchQuery, setSearchQuery] = useState('');
+  const { isRefreshing, onRefresh } = usePullToRefresh(refetch);
 
   const committees = useMemo(() => data ?? [], [data]);
 
@@ -111,8 +113,8 @@ export default function CommitteesPage() {
               <EmptyList isLoading={isLoading} message="No committees found" />
             }
             className="h-full flex-1 pb-12"
-            onRefresh={refetch}
-            refreshing={isRefetching}
+            onRefresh={onRefresh}
+            refreshing={isRefreshing}
           />
         </View>
       </View>

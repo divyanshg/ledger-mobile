@@ -8,8 +8,8 @@ import {
   type Attachment,
   type AttachmentInput,
   FILE_CONSTRAINTS,
-  isAllowedMimeType,
   type LocalAttachment,
+  normalizeImageMimeType,
 } from '@/api/upload/types';
 import { uploadToS3 } from '@/api/upload/upload-to-s3';
 import { useGetPresignedUrl } from '@/api/upload/use-presigned-url';
@@ -126,9 +126,19 @@ export function useAttachments({
   );
 
   const addAndUploadFile = useCallback(
-    async ({ uri, fileName, mimeType, fileSize }: FileInfo) => {
-      if (!isAllowedMimeType(mimeType)) {
-        throw new Error(`File type ${mimeType} is not supported`);
+    async ({ uri, fileName, mimeType: rawMimeType, fileSize }: FileInfo) => {
+      // Normalize MIME type: Android returns raw types like image/heif, image/heic,
+      // image/jpg etc. that iOS auto-converts to image/jpeg.
+      const mimeType = normalizeImageMimeType(rawMimeType) ?? rawMimeType;
+      if (mimeType !== rawMimeType && rawMimeType !== 'application/pdf') {
+        console.log(`MIME normalized: ${rawMimeType} → ${mimeType}`);
+      }
+      if (
+        !FILE_CONSTRAINTS.ALLOWED_MIME_TYPES.includes(
+          mimeType as AllowedMimeType
+        )
+      ) {
+        throw new Error(`File type ${rawMimeType} is not supported`);
       }
       if (fileSize > FILE_CONSTRAINTS.MAX_FILE_SIZE) {
         throw new Error('File size exceeds 10MB limit');
@@ -153,6 +163,11 @@ export function useAttachments({
 
   const pickImage = useCallback(
     async (source: 'camera' | 'gallery') => {
+      const remaining = maxFiles - getTotalCount();
+      if (remaining <= 0) {
+        throw new Error('Maximum number of attachments reached');
+      }
+
       const permission =
         source === 'camera'
           ? await ImagePicker.requestCameraPermissionsAsync()
@@ -167,7 +182,7 @@ export function useAttachments({
         allowsEditing: false,
         quality: 0.8,
         allowsMultipleSelection: source !== 'camera',
-        selectionLimit: maxFiles - getTotalCount(),
+        selectionLimit: remaining,
       };
 
       const result =
@@ -192,19 +207,30 @@ export function useAttachments({
   );
 
   const pickDocument = useCallback(async () => {
+    const remaining = maxFiles - getTotalCount();
+    if (remaining <= 0) {
+      throw new Error('Maximum number of attachments reached');
+    }
+
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: false,
       quality: 0.8,
       allowsMultipleSelection: true,
-      selectionLimit: maxFiles - getTotalCount(),
+      selectionLimit: remaining,
     });
 
     if (result.canceled || !result.assets) return;
 
     for (const asset of result.assets) {
-      const mimeType = asset.mimeType || 'application/octet-stream';
-      if (!isAllowedMimeType(mimeType)) continue;
+      const rawMimeType = asset.mimeType || 'application/octet-stream';
+      const mimeType = normalizeImageMimeType(rawMimeType) ?? rawMimeType;
+      if (
+        !FILE_CONSTRAINTS.ALLOWED_MIME_TYPES.includes(
+          mimeType as AllowedMimeType
+        )
+      )
+        continue;
 
       await addAndUploadFile({
         uri: asset.uri,

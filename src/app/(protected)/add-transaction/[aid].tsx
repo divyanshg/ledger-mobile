@@ -46,7 +46,11 @@ function AddTransactionPage() {
           Add {getNewTxnType(txnType).toLowerCase()}
         </Text>
       </View>
-      <AddTransactionForm txnType={txnType} color={color} accountId={id} />
+      <AddTransactionForm
+        txnType={txnType}
+        color={color}
+        accountId={id}
+      />
     </KeyboardAvoidingView>
   );
 }

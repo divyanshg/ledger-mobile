@@ -43,21 +43,23 @@ export function formatAmount(
 
   const amt = Math.abs(num);
 
-  if (amt >= 1e7 && limitter) {
-    // 1 Crore = 1,00,00,000
-    return `₹${(num / 1e7).toFixed(2).replace(/\.00$/, '')} Cr`;
-  } else if (amt >= 1e5 && limitter) {
-    // 1 Lakh = 1,00,000
-    return `₹${(num / 1e5).toFixed(2).replace(/\.00$/, '')} L`;
-  } else {
-    // Below 1 Lakh → normal INR formatting
-    return new Intl.NumberFormat('en-IN', {
-      style,
-      ...(style === 'currency' ? { currency: 'INR' } : {}),
-      minimumFractionDigits: fractionDigits,
-      maximumFractionDigits: fractionDigits,
-    }).format(num);
-  }
+  // if (amt >= 1e7 && limitter) {
+  //   // 1 Crore = 1,00,00,000
+  //   return `₹${(num / 1e7).toFixed(2).replace(/\.00$/, '')} Cr`;
+  // }
+  // else if (amt >= 1e5 && limitter) {
+  //   // 1 Lakh = 1,00,000
+  //   return `₹${(num / 1e5).toFixed(2).replace(/\.00$/, '')} L`;
+  // }
+  // else {
+  // Below 1 cr → normal INR formatting
+  return new Intl.NumberFormat('en-IN', {
+    style,
+    ...(style === 'currency' ? { currency: 'INR' } : {}),
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(num);
+  // }
 }
 
 export function formatAmountFull(amount: number | string) {
@@ -70,6 +72,7 @@ export function formatAmountFull(amount: number | string) {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(num);
+  // return num.toLocaleString();
 }
 
 export function formatPercent(value: number): string {

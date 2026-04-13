@@ -28,8 +28,8 @@ function AccountTablesTabs({
   isLoadingTransactions: boolean;
 }) {
   const router = useRouter();
-  const { roles } = useRoles();
-  const isAdmin = roles?.includes('ADMIN');
+  const { activeRole } = useRoles();
+  const isAdmin = activeRole === 'ADMIN';
 
   const tabs = [
     { key: 'entries', label: 'Entries', isPremium: false },

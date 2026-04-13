@@ -21,14 +21,27 @@ function TransactionItem(transaction: AdjustedTransaction) {
       <Animated.View style={[styles.container, { backgroundColor: '#fff' }]}>
         <View style={styles.leftSection}>
           <Text style={styles.dateText}>
-            {format(new Date(transaction.createdAt), 'dd MMM yy · hh:mm a')}
+            {format(
+              new Date(transaction.transactionDate ?? transaction.createdAt),
+              'dd MMM yy · hh:mm a'
+            )}
           </Text>
 
-          <Text style={styles.descriptionText}>
+          <Text
+            style={styles.descriptionText}
+            numberOfLines={2}
+            ellipsizeMode="tail"
+          >
             {transaction.description ?? ''}
           </Text>
+
           <View className="mt-2 self-start rounded-sm bg-blue-50 px-1.5 py-0.5">
-            <Text className="text-sm font-medium text-blue-500">
+            <Text
+              className="text-sm font-medium text-blue-500"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+            >
               Amt: {formatAmount(transaction.amount, 'currency', 0)}
             </Text>
           </View>
@@ -36,12 +49,22 @@ function TransactionItem(transaction: AdjustedTransaction) {
 
         <View style={styles.rightSection}>
           <View style={[styles.amountBox, { backgroundColor: '#FEF5F5' }]}>
-            <Text style={[styles.amountText, { color: '#dc2626' }]}>
+            <Text
+              style={[styles.amountText, { color: '#dc2626' }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
+            >
               {formatAmount(transaction.pending, 'currency', 0)}
             </Text>
           </View>
           <View style={[styles.amountBox, { backgroundColor: '#F2FBF8' }]}>
-            <Text style={[styles.amountText, { color: '#059669' }]}>
+            <Text
+              style={[styles.amountText, { color: '#059669' }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
+            >
               {formatAmount(transaction.paid, 'currency', 0)}
             </Text>
           </View>
@@ -65,6 +88,7 @@ const styles = StyleSheet.create({
     width: '50%',
     paddingVertical: 6,
     paddingLeft: 8,
+    paddingRight: 8, // Added padding to ensure text scaling triggers before hitting the middle boundary
   },
   rightSection: {
     flexDirection: 'row',
@@ -77,6 +101,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 6,
     paddingHorizontal: 8,
+    overflow: 'hidden', // Added to strictly enforce container boundaries for scaling
   },
   dateText: {
     fontSize: 12,

@@ -1,41 +1,41 @@
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
+import { Image } from './ui';
+
 export default function Splashscreen() {
   return (
     <View className="flex-1 items-center justify-center bg-brand-blue">
       {/* 1. CENTERED BRANDING
-         Replaced the image with the text logo to match the Login Screen.
+         Removed flex-1 here so it stops pushing the loader down.
       */}
-      <View className="items-center gap-y-3">
-        <Text className="text-5xl font-bold tracking-tight text-white">
-          Right<Text className="text-orange-500">Khata</Text>
-        </Text>
-        <Text className="text-lg font-medium uppercase tracking-widest text-slate-400">
-          Business Management
-        </Text>
+      <View className="items-center justify-center pt-10">
+        {/* Added a subtle shadow and rounded corners to the icon for a 'modern app' feel */}
+        <View className="shadow-xl shadow-black/20">
+          <Image
+            source={require('../../assets/transparent.png')}
+            resizeMode="cover"
+            className="size-48 rounded-[32px]"
+          />
+        </View>
+
+        <View className="-mt-8 items-center gap-y-1">
+          <Text className="text-4xl font-bold tracking-tight text-white">
+            RightKhata
+          </Text>
+          <Text className="text-lg font-medium text-white/80">
+            Seamless Business Finance
+          </Text>
+        </View>
       </View>
 
       {/* 2. LOADING INDICATOR
-         A subtle spinner shows the app is active and processing.
+         Now naturally flows directly below the branding.
       */}
       <View className="mt-12">
         <ActivityIndicator size="large" color="#60a5fa" />
         {/* #60a5fa is tailwind blue-400 */}
       </View>
-
-      {/* 3. PROFESSIONAL FOOTER 
-         Absolute positioning to pin this to the bottom.
-         Great for B2B branding.
-      */}
-      {/* <View className="absolute bottom-12 items-center">
-        <Text className="text-xs font-semibold uppercase tracking-widest text-slate-600">
-          Powered by
-        </Text>
-        <Text className="mt-1 text-sm font-bold text-slate-500">
-          Avyukt Tech Labs
-        </Text>
-      </View> */}
     </View>
   );
 }

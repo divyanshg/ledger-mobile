@@ -18,6 +18,7 @@ import {
 import { Text } from '@/components/ui';
 import { LoadingState } from '@/components/ui/loading-state';
 import { formatAmount } from '@/lib';
+import { usePullToRefresh } from '@/lib/hooks';
 
 import { Tabs } from '../ui/tabs';
 
@@ -169,7 +170,6 @@ function InterestEntriesTable({ accountId }: InterestEntriesTableProps) {
     data: configsData,
     isLoading: isLoadingConfigs,
     refetch: refetchConfigs,
-    isRefetching: isRefetchingConfigs,
   } = useGetInterestConfigs({
     variables: accountId ? { accountId } : skipToken,
   });
@@ -180,9 +180,7 @@ function InterestEntriesTable({ accountId }: InterestEntriesTableProps) {
     { key: 'completed', label: 'Completed', isPremium: true },
   ];
 
-  const refetch = () => {
-    refetchConfigs();
-  };
+  const { isRefreshing, onRefresh } = usePullToRefresh(refetchConfigs);
 
   const handleConfigPress = (config: InterestConfiguration) => {
     router.push(`/accounts/${accountId}/interest/${config.id}`);
@@ -201,7 +199,7 @@ function InterestEntriesTable({ accountId }: InterestEntriesTableProps) {
     <ScrollView
       showsVerticalScrollIndicator={false}
       refreshControl={
-        <RefreshControl refreshing={isRefetchingConfigs} onRefresh={refetch} />
+        <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
       }
     >
       {allConfigs.length > 0 && (

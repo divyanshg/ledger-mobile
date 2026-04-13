@@ -4,8 +4,9 @@ import {
   Image as ImageIcon,
   Plus,
 } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { toast } from 'sonner-native';
 
 import { FILE_CONSTRAINTS } from '@/api/upload';
 import { Modal, Text, useModal } from '@/components/ui';
@@ -85,22 +86,37 @@ export function AttachmentPicker({
 }: AttachmentPickerProps) {
   const { ref, present, dismiss } = useModal();
   const [isLoading, setIsLoading] = useState(false);
+  const pendingActionRef = useRef<(() => Promise<void>) | null>(null);
   const isDisabled = disabled || isLoading || remainingSlots <= 0;
 
-  const handleOption = async (action: () => Promise<void>) => {
-    setIsLoading(true);
-    dismiss();
-    try {
-      // On Android, the BottomSheetModal needs time to fully unwind its
-      // fragment/activity lifecycle before a native picker can be launched.
-      // Launching immediately causes the picker's activity result to be dropped.
-      if (Platform.OS === 'android') {
-        await new Promise((resolve) => setTimeout(resolve, 300));
+  const handleModalDismiss = useCallback(() => {
+    const action = pendingActionRef.current;
+    pendingActionRef.current = null;
+    if (!action) return;
+
+    const launch = async () => {
+      try {
+        // Small extra buffer after dismiss completes on Android to let the
+        // Activity lifecycle settle before starting the picker Activity.
+        if (Platform.OS === 'android') {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        await action();
+      } catch (error) {
+        console.warn('Attachment picker action failed:', error);
+        const msg = error instanceof Error ? error.message : 'Failed to pick file';
+        toast.error(msg);
+      } finally {
+        setIsLoading(false);
       }
-      await action();
-    } finally {
-      setIsLoading(false);
-    }
+    };
+    launch();
+  }, []);
+
+  const handleOption = (action: () => Promise<void>) => {
+    setIsLoading(true);
+    pendingActionRef.current = action;
+    dismiss();
   };
 
   return (
@@ -113,7 +129,7 @@ export function AttachmentPicker({
         }}
         remainingSlots={remainingSlots}
       />
-      <Modal ref={ref} title="Add Attachment" snapPoints={['55%']}>
+      <Modal ref={ref} title="Add Attachment" snapPoints={['55%']} onDismiss={handleModalDismiss}>
         <View style={styles.optionsContainer}>
           <OptionItem
             icon={<Camera size={24} color="#3b82f6" />}

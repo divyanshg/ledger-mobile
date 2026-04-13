@@ -69,8 +69,8 @@ function Header({
   account: Partial<Account>;
   onViewImage?: () => void;
 }) {
-  const { roles } = useRoles();
-  const userKey = roles[0] === 'USER' ? 'admin' : 'user';
+  const { activeRole } = useRoles();
+  const userKey = activeRole === 'USER' ? 'admin' : 'user';
   const person = account[userKey];
   const isDeleted = !person;
   const displayName = isDeleted
@@ -173,8 +173,8 @@ function Content(account: Partial<Account>) {
 
 export default function AccountCard(account: Account) {
   const [isViewerVisible, setIsViewerVisible] = useState(false);
-  const { roles } = useRoles();
-  const userKey = roles[0] === 'USER' ? 'admin' : 'user';
+  const { activeRole } = useRoles();
+  const userKey = activeRole === 'USER' ? 'admin' : 'user';
   const person = account[userKey];
   const profilePictureUrl = person?.profilePictureUrl;
   const images = profilePictureUrl ? [{ uri: profilePictureUrl }] : [];

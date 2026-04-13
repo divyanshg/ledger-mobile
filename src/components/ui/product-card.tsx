@@ -1,4 +1,6 @@
 /* eslint-disable max-lines-per-function */
+import { useRouter } from 'expo-router';
+import { Pencil } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
@@ -13,13 +15,16 @@ type ProductCardProps = {
   product: Product;
   adminId?: string;
   adminName?: string;
+  showEditButton?: boolean;
 };
 
 export default function ProductCard({
   product,
   adminId,
   adminName,
+  showEditButton,
 }: ProductCardProps) {
+  const router = useRouter();
   const { addItem, getCartItems } = useCart();
   const [isAdding, setIsAdding] = useState(false);
 
@@ -95,6 +100,14 @@ export default function ProductCard({
               disabled={isAdding}
             />
           </RoleGate>
+        ) : showEditButton ? (
+          <Pressable
+            onPress={() => router.push(`/edit-product/${product.id}`)}
+            className="h-9 flex-row items-center justify-center gap-x-1.5 rounded-xl bg-slate-100"
+          >
+            <Pencil size={13} color="#475569" />
+            <Text className="text-xs font-semibold text-slate-600">Edit</Text>
+          </Pressable>
         ) : null}
       </View>
     </Pressable>

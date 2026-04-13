@@ -61,6 +61,7 @@ const List = Platform.OS === 'web' ? FlashList : BottomSheetFlatList;
 export type OptionType = { label: string; value: string | number };
 
 type OptionsProps = {
+  title?: string;
   options: OptionType[];
   onSelect: (option: OptionType) => void;
   value?: string | number;
@@ -73,7 +74,7 @@ function keyExtractor(item: OptionType) {
 }
 
 export const Options = React.forwardRef<BottomSheetModal, OptionsProps>(
-  ({ options, onSelect, value, testID, onClose }, ref) => {
+  ({ title, options, onSelect, value, testID, onClose }, ref) => {
     // Increased height calculation to accommodate larger items + button + header
     const height = options.length * 60 + 200;
     const snapPoints = React.useMemo(() => [height], [height]);
@@ -105,7 +106,7 @@ export const Options = React.forwardRef<BottomSheetModal, OptionsProps>(
         <View className="flex-1 px-4 pt-2">
           {/* Header */}
           <Text className="mb-4 text-xl font-bold text-black dark:text-white">
-            Select report duration
+            {`Select ${title}` ?? 'Select'}
           </Text>
 
           {/* List */}
@@ -179,7 +180,7 @@ export interface SelectProps {
 }
 interface ControlledSelectProps<T extends FieldValues>
   extends SelectProps,
-    InputControllerType<T> {}
+  InputControllerType<T> { }
 
 export const Select = (props: SelectProps) => {
   const {
@@ -262,6 +263,7 @@ export const Select = (props: SelectProps) => {
         onSelect={onSelectOption}
         value={value}
         onClose={() => modal.dismiss()}
+        title={label}
       />
     </>
   );

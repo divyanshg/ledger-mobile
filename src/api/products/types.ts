@@ -4,6 +4,7 @@ export interface Product {
   description?: string;
   price: number;
   image?: string;
+  images?: string[];
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
 }

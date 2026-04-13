@@ -91,7 +91,27 @@ export function isAllowedMimeType(
 
 // Helper to check if file is an image
 export function isImageMimeType(mimeType: string): boolean {
-  return FILE_CONSTRAINTS.ALLOWED_IMAGE_TYPES.includes(mimeType as any);
+  return (
+    FILE_CONSTRAINTS.ALLOWED_IMAGE_TYPES.includes(mimeType as any) ||
+    mimeType.startsWith('image/')
+  );
+}
+
+/**
+ * Normalize any image MIME type to an allowed type for the presigned URL.
+ * On Android, expo-image-picker returns the raw file MIME type (e.g. image/heif,
+ * image/heic) without transcoding, unlike iOS which always returns image/jpeg.
+ */
+export function normalizeImageMimeType(
+  mimeType: string
+): AllowedMimeType | null {
+  if (isAllowedMimeType(mimeType)) return mimeType;
+  if (mimeType === 'image/jpg') return 'image/jpeg';
+  // Any other image type (heif, heic, bmp, gif, tiff, etc.) → treat as jpeg
+  // for the presigned URL. The actual binary is uploaded as-is and image
+  // viewers detect the real format automatically.
+  if (mimeType.startsWith('image/')) return 'image/jpeg';
+  return null;
 }
 
 // Helper to format file size

@@ -1,5 +1,6 @@
 /* eslint-disable max-lines-per-function */
 import { zodResolver } from '@hookform/resolvers/zod';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { useLocalSearchParams } from 'expo-router';
 import { AlertCircle, IndianRupee, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
@@ -91,6 +92,13 @@ export default function EditEntry() {
   // Error state for displaying validation errors
   const [errors, setErrors] = useState<string[]>([]);
 
+  const [selectedDate, setSelectedDate] = useState(
+    entry.transactionDate
+      ? new Date(entry.transactionDate)
+      : new Date(entry.createdAt)
+  );
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
   const { control, handleSubmit, watch } = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -129,6 +137,7 @@ export default function EditEntry() {
       await editTransaction({
         id: entry.id,
         ...data,
+        transactionDate: selectedDate.toISOString(),
         attachments:
           uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
         removeAttachmentIds:
@@ -277,31 +286,29 @@ export default function EditEntry() {
                 )}
               />
             )}
-
-            {entry.type === 'PURCHASE' && (
-              <>
-                <View>
-                  <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Payment Mode *
-                  </Text>
-                  <Controller
-                    control={control}
-                    name="paymentMode"
-                    render={({ field: { onChange, value } }) => (
-                      <Select
-                        options={[
-                          { label: 'Cash', value: 'CASH' },
-                          { label: 'Cheque', value: 'CHEQUE' },
-                        ]}
-                        value={value}
-                        onSelect={(v) => onChange(v)}
-                        className="h-14 rounded-2xl border border-slate-200 bg-white"
-                      />
-                    )}
-                  />
-                </View>
-              </>
-            )}
+            <>
+              <View>
+                <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Payment Mode *
+                </Text>
+                <Controller
+                  control={control}
+                  name="paymentMode"
+                  render={({ field: { onChange, value } }) => (
+                    <Select
+                      options={[
+                        { label: 'Cash', value: 'CASH' },
+                        { label: 'Cheque', value: 'CHEQUE' },
+                        { label: 'E-Fund Transfer', value: 'E_TRANSFER' },
+                      ]}
+                      value={value}
+                      onSelect={(v) => onChange(v)}
+                      className="h-14 rounded-2xl border border-slate-200 bg-white"
+                    />
+                  )}
+                />
+              </View>
+            </>
           </Premium>
 
           {/* Description Text Area */}
@@ -325,6 +332,35 @@ export default function EditEntry() {
                 />
               )}
             />
+          </View>
+
+          {/* Transaction Date */}
+          <View>
+            <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Transaction Date
+            </Text>
+            <TouchableOpacity
+              className="h-14 flex-row items-center justify-between rounded-2xl border border-slate-200 bg-white px-4"
+              onPress={() => setShowDatePicker(true)}
+            >
+              <Text className="text-base text-slate-700">
+                {selectedDate.toLocaleDateString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </Text>
+            </TouchableOpacity>
+            {showDatePicker && (
+              <DateTimePicker
+                value={selectedDate}
+                mode="date"
+                onChange={(_, date) => {
+                  setShowDatePicker(false);
+                  if (date) setSelectedDate(date);
+                }}
+              />
+            )}
           </View>
 
           {/* Attachments Section */}

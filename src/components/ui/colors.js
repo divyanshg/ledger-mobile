@@ -76,7 +76,7 @@ module.exports = {
     900: '#7F1D1D',
   },
   brand: {
-    blue: '#C4292E',
+    blue: '#0752AD',
     gray: '#F2F4F7',
     green: '#39824E',
     primary: '#A80751',

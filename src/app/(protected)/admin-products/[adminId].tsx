@@ -17,7 +17,7 @@ export default function AdminProducts() {
   const { data: accountData, isLoading: isLoadingAccount } = useGetAccountById({
     variables: { id: adminId! },
   });
-  const { data, error, isLoading, isRefetching, refetch } = useGetForAdmin({
+  const { data, error, isLoading, refetch } = useGetForAdmin({
     variables: { accountId: adminId! },
   });
   const { getTotalItems } = useCart();
@@ -54,7 +54,6 @@ export default function AdminProducts() {
       <ProductsTable
         products={data}
         refetch={refetch}
-        isRefetching={isRefetching}
         adminId={adminId!}
         adminName={adminName}
       />

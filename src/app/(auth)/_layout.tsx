@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
 import { useAuth } from '@/lib';
 
@@ -6,7 +7,9 @@ export default function AuthLayout() {
   const { status, userExists } = useAuth();
 
   return (
-    <Stack>
+    <>
+      <StatusBar style="light" backgroundColor="#0752AD" translucent={false} />
+      <Stack>
       <Stack.Protected guard={['signOut', 'idle'].includes(status)}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="email-login" options={{ headerShown: false }} />
@@ -30,5 +33,6 @@ export default function AuthLayout() {
         <Stack.Screen name="register" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>
+    </>
   );
 }

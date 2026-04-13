@@ -2,6 +2,7 @@ import { Env } from '@env';
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 
 import { useAuth } from '@/lib';
+import { useCurrentUser } from '@/lib/stores/use-current-user';
 
 const publicRoutes = [
   'verify-otp',
@@ -33,6 +34,13 @@ api.interceptors.request.use(
     // Only attach token if not a public route
     if (!isPublicRoute && token?.access) {
       config.headers.Authorization = `Bearer ${token.access}`;
+
+      // Inform the backend which profile the user is currently acting as.
+      // The guard validates this header against the user's real profiles.
+      const { activeProfileId } = useCurrentUser.getState();
+      if (activeProfileId) {
+        config.headers['X-Active-Profile'] = activeProfileId;
+      }
     }
 
     return config;

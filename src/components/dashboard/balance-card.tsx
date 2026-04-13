@@ -12,8 +12,8 @@ import { colors, Text } from '../ui';
 
 function BalanceCard() {
   const { data } = useGetOverview();
-  const { roles } = useRoles();
-  const isAdmin = roles?.includes('ADMIN');
+  const { activeRole } = useRoles();
+  const isAdmin = activeRole === 'ADMIN';
 
   if (!data) return null;
 
