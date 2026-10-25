@@ -6,6 +6,7 @@ import ImageViewing from 'react-native-image-viewing';
 
 import { type Account } from '@/api/accounts';
 import { cn, formatAmount } from '@/lib';
+import { useAuth } from '@/lib/auth';
 import { useRoles } from '@/lib/providers/roles-provider';
 import { getAccountDisplayName } from '@/lib/utils/account-name';
 
@@ -174,10 +175,20 @@ function Content(account: Partial<Account>) {
 export default function AccountCard(account: Account) {
   const [isViewerVisible, setIsViewerVisible] = useState(false);
   const { activeRole } = useRoles();
+  const token = useAuth.use.token();
   const userKey = activeRole === 'USER' ? 'admin' : 'user';
   const person = account[userKey];
   const profilePictureUrl = person?.profilePictureUrl;
-  const images = profilePictureUrl ? [{ uri: profilePictureUrl }] : [];
+  const images = profilePictureUrl
+    ? [
+      {
+        uri: profilePictureUrl,
+        ...(token?.access && profilePictureUrl.includes('/upload/file/')
+          ? { headers: { Authorization: `Bearer ${token.access}` } }
+          : {}),
+      },
+    ]
+    : [];
 
   return (
     <>

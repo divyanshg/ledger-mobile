@@ -46,7 +46,7 @@ export const useRegistrationForm = () => {
   const handleRegistrationSuccess = (data: any) => {
     const { access_token, refresh_token, user } = data;
 
-    signIn({ access: access_token, refresh: refresh_token });
+    signIn({ access: access_token, refresh: refresh_token, expiresAt: Date.now() + (data.expires_in ?? 900) * 1000 });
     setUserExists(true);
     setUser({
       ...(user as User),

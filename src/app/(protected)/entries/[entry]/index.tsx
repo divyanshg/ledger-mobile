@@ -43,7 +43,8 @@ function EntryDetails() {
   const params = useLocalSearchParams<{ entry: string }>();
   const initialEntry = JSON.parse(params.entry) as unknown as LedgerEntry;
   const { activeRole } = useRoles();
-  const isAdmin = activeRole === 'ADMIN';
+  const isAdmin = activeRole === 'ADMIN' || activeRole === 'STAFF';
+  const canEdit = activeRole === 'ADMIN';
 
   const {
     data: entryData,
@@ -194,7 +195,7 @@ function EntryDetails() {
               <Text className="text-xs font-bold uppercase tracking-widest text-gray-500">
                 Details
               </Text>
-              {isAdmin ? (
+              {canEdit ? (
                 <View className="flex flex-row items-center gap-x-2">
                   <Link
                     href={{
@@ -224,7 +225,7 @@ function EntryDetails() {
                     </View>
                   )}
                 </View>
-              ) : !entry.isApproved ? (
+              ) : !entry.isApproved && activeRole === 'USER' ? (
                 <Button
                   onPress={handleApprove}
                   disabled={approveMutation.isPending}

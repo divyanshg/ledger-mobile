@@ -69,7 +69,6 @@ const ProfileSwitcherModal = React.forwardRef<
 
   function handleSelect(profile: UserProfile) {
     setActiveProfile(profile);
-    modal.dismiss();
   }
 
   return (
@@ -82,8 +81,8 @@ const ProfileSwitcherModal = React.forwardRef<
               key={profile.id}
               onPress={() => handleSelect(profile)}
               className={`mb-3 flex-row items-center rounded-xl border p-4 ${isActive
-                ? 'border-brand-blue bg-blue-50'
-                : 'border-gray-200 bg-white'
+                  ? 'border-brand-blue bg-blue-50'
+                  : 'border-gray-200 bg-white'
                 }`}
               accessibilityRole="radio"
               accessibilityState={{ checked: isActive }}

@@ -150,7 +150,7 @@ export default function Dashboard() {
   return (
     <View className="flex-1 bg-gray-50">
       {/* Custom Header (Matches Image 1) */}
-      <View className="bg-[#0056D2] p-4">
+      <View className="ios:pt-[56px] android:pt-[40px] bg-[#0056D2] p-4">
         <ScreenHeader title="" darkMode />
         <View className="flex-row items-center">
           <Text className="text-xl font-semibold text-white">View Reports</Text>

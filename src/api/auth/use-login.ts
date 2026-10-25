@@ -1,6 +1,7 @@
 import { createMutation } from 'react-query-kit';
 
 import { type User } from '@/types';
+import { getDeviceId } from '@/lib/device-id';
 
 import api from '../common/client';
 import { type APIError, type APIResponse } from '../types';
@@ -16,6 +17,7 @@ type Response = APIResponse<{
   user_exists: boolean;
   access_token: string;
   refresh_token: string;
+  expires_in: number;
   token_type: string;
   user: LoginUser;
 }>;
@@ -32,6 +34,6 @@ export const useLogin = createMutation<Response, Variables, APIError>({
     api({
       url: '/auth/login',
       method: 'POST',
-      data: variables,
+      data: { ...variables, device_id: getDeviceId() },
     }).then((response) => response.data),
 });

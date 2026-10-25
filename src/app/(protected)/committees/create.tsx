@@ -1,4 +1,3 @@
-import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
@@ -8,8 +7,7 @@ import ScreenHeader from '@/components/ui/screen-header';
 export default function CreateCommitteePage() {
   return (
     <View className="flex-1 bg-white">
-      <StatusBar style="dark" />
-      <View className="ios:pt-4 android:pt-12 bg-brand-blue px-4 pb-4">
+      <View className="ios:pt-[56px] android:pt-[40px] bg-brand-blue px-4 pb-4">
         <ScreenHeader title="New Committee" backBtnEnabled darkMode />
       </View>
       <KeyboardAvoidingView

@@ -236,12 +236,11 @@ export const useRecordInterestPayment = createMutation<
     queryClient.invalidateQueries({
       queryKey: [
         'interest-entries-with-payments',
-        variables.accountId,
-        variables.configId,
+        { accountId: variables.accountId, configId: variables.configId },
       ],
     });
     queryClient.invalidateQueries({
-      queryKey: ['payment-history', variables.configId],
+      queryKey: ['payment-history', { configId: variables.configId }],
     });
   },
 });
@@ -270,12 +269,11 @@ export const useRecordBulkInterestPayment = createMutation<
     queryClient.invalidateQueries({
       queryKey: [
         'interest-entries-with-payments',
-        variables.accountId,
-        variables.configId,
+        { accountId: variables.accountId, configId: variables.configId },
       ],
     });
     queryClient.invalidateQueries({
-      queryKey: ['payment-history', variables.configId],
+      queryKey: ['payment-history', { configId: variables.configId }],
     });
   },
 });
@@ -304,7 +302,7 @@ export const useRecordPrincipalPayment = createMutation<
       queryKey: ['interest-configurations'],
     });
     queryClient.invalidateQueries({
-      queryKey: ['payment-history', variables.configId],
+      queryKey: ['payment-history', { configId: variables.configId }],
     });
   },
 });
@@ -332,12 +330,11 @@ export const useRecordAdvancePayment = createMutation<
     queryClient.invalidateQueries({
       queryKey: [
         'interest-entries-with-payments',
-        variables.accountId,
-        variables.configId,
+        { accountId: variables.accountId, configId: variables.configId },
       ],
     });
     queryClient.invalidateQueries({
-      queryKey: ['payment-history', variables.configId],
+      queryKey: ['payment-history', { configId: variables.configId }],
     });
   },
 });

@@ -11,9 +11,9 @@ import RoleGate from '../role-gate';
 import { colors, Text } from '../ui';
 
 function BalanceCard() {
-  const { data } = useGetOverview();
-  const { activeRole } = useRoles();
-  const isAdmin = activeRole === 'ADMIN';
+  const { roles } = useRoles();
+  const isEligible = roles.includes('ADMIN') || roles.includes('USER') || roles.includes('STAFF');
+  const { data } = useGetOverview({ enabled: isEligible });
 
   if (!data) return null;
 

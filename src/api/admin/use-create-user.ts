@@ -15,6 +15,7 @@ type Variables = {
   /** Admin's custom label for this user */
   adminDisplayName?: string;
   role: 'USER';
+  assignedAgentUserId?: string;
 };
 type Response = APIResponse<{
   id: string;

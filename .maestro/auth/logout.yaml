@@ -1,0 +1,16 @@
+appId: com.rightkhata.development
+---
+- launchApp:
+    clearState: false
+
+- assertVisible: 
+    id: "accounts-screen-header"
+
+- tapOn: "Switch profile"
+- assertVisible: "Profile"
+
+- assertVisible: "Logout"
+- tapOn: "Logout"
+
+- assertVisible: "Confirm Logout"
+- tapOn: "Logout"

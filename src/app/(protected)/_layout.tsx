@@ -36,6 +36,21 @@ export default function ProtectedLayout() {
               <Stack.Screen name="add-user" />
               <Stack.Screen name="dashboard" />
               <Stack.Screen name="dashboard-metrics" />
+              <Stack.Screen name="manage-staff" />
+              <Stack.Screen name="manage-agents" />
+              <Stack.Screen name="manage-agents/[agentId]/assign-users" />
+              <Stack.Screen name="pending-collections" />
+            </RoleGate>
+            <RoleGate allowRoles={['AGENT']}>
+              <Stack.Screen name="collect-payment" />
+              <Stack.Screen name="agent-collections/[accountId]" />
+            </RoleGate>
+            <RoleGate allowRoles={['DISTRIBUTOR']}>
+              <Stack.Screen name="add-admin" />
+              <Stack.Screen name="assign-agent/[adminId]" />
+            </RoleGate>
+            <RoleGate allowRoles={['ADMIN', 'DISTRIBUTOR']}>
+              <Stack.Screen name="referral-tree" />
             </RoleGate>
           </Stack.Protected>
         </Stack>

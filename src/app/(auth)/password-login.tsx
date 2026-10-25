@@ -31,10 +31,10 @@ export default function PasswordLogin() {
     handleSubmit,
     watch,
     setValue,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm<PasswordLoginFormData>({
     resolver: zodResolver(passwordLoginSchema),
-    mode: 'onChange',
+    mode: 'onSubmit',
     defaultValues: {
       password: '',
       // role: 'USER',
@@ -85,7 +85,10 @@ export default function PasswordLogin() {
           {/* Form Card */}
           <View className="w-full rounded-t-[40px] bg-white px-6 pb-12 pt-10 shadow-2xl">
             <View className="mb-8 flex-row items-center justify-between">
-              <Text className="text-2xl font-bold text-brand-blue">
+              <Text
+                className="text-2xl font-bold text-brand-blue"
+                testID="welcome-back-title"
+              >
                 Welcome Back
               </Text>
               <View className="rounded-full bg-blue-50 px-3 py-1">
@@ -115,10 +118,8 @@ export default function PasswordLogin() {
                 </Text>
                 <View className="flex-row items-center rounded-2xl bg-slate-50 px-4">
                   <TextInput
-                    testID="password"
-                    onChangeText={(v) =>
-                      setValue('password', v, { shouldValidate: true })
-                    }
+                    testID="password-input-field"
+                    onChangeText={(v) => setValue('password', v)}
                     value={password}
                     placeholder="••••••••"
                     secureTextEntry={!showPassword}
@@ -130,11 +131,11 @@ export default function PasswordLogin() {
                     </Text>
                   </TouchableOpacity>
                 </View>
-                {errors.password && (
-                  <Text className="ml-1 mt-1 text-xs text-red-500">
-                    {errors.password.message}
-                  </Text>
-                )}
+                <Text
+                  className={`ml-1 mt-1 text-xs text-red-500 ${errors.password ? 'opacity-100' : 'opacity-0'}`}
+                >
+                  {errors.password?.message || ' '}
+                </Text>
               </View>
 
               {/* Role Selector */}
@@ -184,10 +185,10 @@ export default function PasswordLogin() {
 
               <View className="mt-4">
                 <Button
-                  testID="login-button"
+                  testID="submit-password-button"
                   label={isLoggingIn ? 'Verifying...' : 'Login'}
                   onPress={handleSubmit(onSubmit)}
-                  disabled={!isValid || isLoggingIn}
+                  disabled={isLoggingIn}
                   loading={isLoggingIn}
                   className="h-14 w-full rounded-2xl bg-brand-blue py-4 shadow-lg shadow-blue-900/20"
                   textClassName="text-white font-bold"

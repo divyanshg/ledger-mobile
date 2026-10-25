@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { type Account } from '@/api/accounts';
-import { formatAmount, formatAmountFull } from '@/lib/utils';
+import { formatAmountFull } from '@/lib/utils';
+import { useRoles } from '@/lib/providers/roles-provider';
 import { getAccountRealName } from '@/lib/utils/account-name';
 
 import { Image, Text } from '../ui';
@@ -76,14 +77,30 @@ export function AccountInfoCard({
   userKey,
 }: AccountInfoCardProps) {
   const [showEditModal, setShowEditModal] = useState(false);
+  const { activeRole } = useRoles();
+  const canEdit = activeRole !== 'STAFF';
   const realName = getAccountRealName(account, userKey);
   // Current viewer's own side of the display name
   const currentDisplayName =
     userKey === 'user' ? account.adminDisplayName : account.userDisplayName;
 
+  const nameContent = (
+    <View className="">
+      <View className="flex items-start">
+        <View className="flex-row items-center gap-x-1">
+          <Text className="text-lg font-bold text-white">
+            {userName}
+          </Text>
+          {canEdit && <PencilIcon color={'#fff'} size={14} />}
+        </View>
+        <BalanceText balance={account.balance} />
+      </View>
+    </View>
+  );
+
   return (
     <>
-      <View className="flex flex-row items-center gap-x-2">
+      <View className="ios:pt-[56px] android:pt-[40px] flex flex-row items-center gap-x-2">
         <View>
           <BackBtn
             backBtnBehaviour={'back'}
@@ -103,25 +120,19 @@ export function AccountInfoCard({
                   lastName={lastName}
                 />
               </View>
-              <Pressable onPress={() => setShowEditModal(true)}>
-                <View className="">
-                  <View className="flex items-start">
-                    <View className="flex-row items-center gap-x-1">
-                      <Text className="text-lg font-bold text-white">
-                        {userName}
-                      </Text>
-                      <PencilIcon color={'#fff'} size={14} />
-                    </View>
-                    <BalanceText balance={account.balance} />
-                  </View>
-                </View>
-              </Pressable>
+              {canEdit ? (
+                <Pressable onPress={() => setShowEditModal(true)}>
+                  {nameContent}
+                </Pressable>
+              ) : (
+                nameContent
+              )}
             </View>
           </View>
         </View>
       </View>
 
-      {account.id && (
+      {canEdit && account.id && (
         <EditDisplayNameModal
           visible={showEditModal}
           onClose={() => setShowEditModal(false)}

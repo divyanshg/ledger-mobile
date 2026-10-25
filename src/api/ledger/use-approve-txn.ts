@@ -30,5 +30,11 @@ export const useApproveTxn = createMutation<Response, Variables, APIError>({
     queryClient.invalidateQueries({
       queryKey: ['ledger-entry'],
     });
+    queryClient.invalidateQueries({
+      queryKey: ['accounts'],
+    });
+    queryClient.invalidateQueries({
+      queryKey: ['balance-overview'],
+    });
   },
 });

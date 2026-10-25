@@ -1,7 +1,6 @@
 /* eslint-disable max-lines-per-function */
 import { FlashList } from '@shopify/flash-list';
 import { Link } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import Fuse from 'fuse.js';
 import { Plus } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
@@ -59,8 +58,7 @@ export default function CommitteesPage() {
 
   return (
     <View className="h-screen w-full">
-      <StatusBar style="dark" />
-      <View className="ios:pt-4 android:pt-[24px] h-auto bg-brand-blue px-[16px] pb-4">
+      <View className="ios:pt-[56px] android:pt-[40px] h-auto bg-brand-blue px-[16px] pb-4">
         <DashboardHeader
           title="Committees"
           description="Manage committees and their members"

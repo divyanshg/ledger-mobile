@@ -158,6 +158,7 @@ export default function SignupScreen() {
             signIn({
               access: data.access_token!,
               refresh: data.refresh_token!,
+              expiresAt: Date.now() + (data.expires_in ?? 900) * 1000,
             });
             setUserExists(true);
             setUser({
@@ -208,6 +209,7 @@ export default function SignupScreen() {
           signIn({
             access: data.access_token,
             refresh: data.refresh_token,
+            expiresAt: Date.now() + (data.expires_in ?? 900) * 1000,
           });
           setUserExists(true);
           setUser({

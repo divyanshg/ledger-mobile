@@ -50,7 +50,7 @@ export default function Products() {
 
   return (
     <View className="h-screen w-full">
-      <View className="ios:pt-4 android:pt-[24px] h-auto bg-brand-blue px-[16px] pb-4">
+      <View className="ios:pt-[56px] android:pt-[40px] h-auto bg-brand-blue px-[16px] pb-4">
         <DashboardHeader
           title="Store"
           description="Browse and manage products"

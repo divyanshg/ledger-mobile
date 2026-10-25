@@ -21,7 +21,7 @@ function EntryItem({
 }) {
   const router = useRouter();
   const { activeRole } = useRoles();
-  const isAdmin = activeRole === 'ADMIN';
+  const isAdmin = activeRole === 'ADMIN' || activeRole === 'STAFF';
   const shouldFlash = clickable && !entry?.isApproved;
   const flashAnim = useRef(new Animated.Value(0)).current;
 
@@ -142,7 +142,7 @@ function EntryItem({
         <Animated.View
           style={[styles.amountBox, { backgroundColor: creditBackgroundColor }]}
         >
-          <RoleGate allowRoles={['ADMIN', 'USER']}>
+          <RoleGate allowRoles={['ADMIN', 'USER', 'STAFF']}>
             <Text
               style={[styles.amountText, { color: '#059669' }]}
               numberOfLines={1}
@@ -158,7 +158,7 @@ function EntryItem({
         <Animated.View
           style={[styles.amountBox, { backgroundColor: debitBackgroundColor }]}
         >
-          <RoleGate allowRoles={['ADMIN', 'USER']}>
+          <RoleGate allowRoles={['ADMIN', 'USER', 'STAFF']}>
             <Text
               style={[styles.amountText, { color: '#dc2626' }]}
               numberOfLines={1}

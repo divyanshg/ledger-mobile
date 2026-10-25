@@ -5,6 +5,8 @@ import ImageViewing from 'react-native-image-viewing';
 
 import { Image, type ImgProps } from './image';
 
+import { useAuth } from '@/lib/auth';
+
 interface ViewableImageProps extends Omit<ImgProps, 'source'> {
   uri?: string | null;
   disabled?: boolean;
@@ -22,12 +24,20 @@ export function ViewableImage({
   ...imageProps
 }: ViewableImageProps) {
   const [isViewerVisible, setIsViewerVisible] = useState(false);
+  const token = useAuth.use.token();
 
   if (!uri) {
     return children ? <>{children}</> : null;
   }
 
-  const images = [{ uri }];
+  const images = [
+    {
+      uri,
+      ...(token?.access && uri.includes('/upload/file/')
+        ? { headers: { Authorization: `Bearer ${token.access}` } }
+        : {}),
+    },
+  ];
 
   const handlePress = () => {
     if (!disabled) {

@@ -9,6 +9,7 @@ type Variables = {
   userId: string;
   /** Admin's custom label for this user */
   adminDisplayName?: string;
+  assignedAgentUserId?: string;
 };
 
 type Response = APIResponse<{

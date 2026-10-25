@@ -9,27 +9,27 @@
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
-		53036BEEB2BE308D54B5301A /* libPods-RightKhata.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F08A513AC3AF92983EC626D2 /* libPods-RightKhata.a */; };
-		5737B5F3C1E9654AC66D4643 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1D76B330808AB861B10291 /* ExpoModulesProvider.swift */; };
+		5C1E677B65E60C28DFC0969D /* libPods-RightKhata.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 96E768773265FAE5E98D3B94 /* libPods-RightKhata.a */; };
+		94683359DF9011C13621CA34 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BD89696941551CEC3427EA2 /* ExpoModulesProvider.swift */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
-		C889AD943C0575C946F9935F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A0EDC3F58652D297E97AB606 /* PrivacyInfo.xcprivacy */; };
+		BDCF7DD652271B2076E3832E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D0E40C516792EC1887A772FA /* PrivacyInfo.xcprivacy */; };
+		D27F315CFF1B41A78CF21D0D /* Inter.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C9A2E32989854B1B9F950CDB /* Inter.ttf */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
-		F8F19C871BAB4BDD813A7953 /* Inter.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 590511A18ECB4DECB208EEF6 /* Inter.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		13B07F961A680F5B00A75B9A /* RightKhata.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RightKhata.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = RightKhata/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = RightKhata/Info.plist; sourceTree = "<group>"; };
-		1A1D76B330808AB861B10291 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-RightKhata/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		590511A18ECB4DECB208EEF6 /* Inter.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = Inter.ttf; path = ../assets/fonts/Inter.ttf; sourceTree = "<group>"; };
-		8A28891D14D4E4FAF4264518 /* Pods-RightKhata.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RightKhata.debug.xcconfig"; path = "Target Support Files/Pods-RightKhata/Pods-RightKhata.debug.xcconfig"; sourceTree = "<group>"; };
-		A0EDC3F58652D297E97AB606 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = RightKhata/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		2BD89696941551CEC3427EA2 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-RightKhata/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		87049B6C44A1E03FD81AB195 /* Pods-RightKhata.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RightKhata.release.xcconfig"; path = "Target Support Files/Pods-RightKhata/Pods-RightKhata.release.xcconfig"; sourceTree = "<group>"; };
+		96E768773265FAE5E98D3B94 /* libPods-RightKhata.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-RightKhata.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = RightKhata/SplashScreen.storyboard; sourceTree = "<group>"; };
+		AC00FD85044B9D246365A74E /* Pods-RightKhata.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RightKhata.debug.xcconfig"; path = "Target Support Files/Pods-RightKhata/Pods-RightKhata.debug.xcconfig"; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
-		E33AACBA82BC7A9E9E9BFC11 /* Pods-RightKhata.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RightKhata.release.xcconfig"; path = "Target Support Files/Pods-RightKhata/Pods-RightKhata.release.xcconfig"; sourceTree = "<group>"; };
+		C9A2E32989854B1B9F950CDB /* Inter.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = Inter.ttf; path = ../assets/fonts/Inter.ttf; sourceTree = "<group>"; };
+		D0E40C516792EC1887A772FA /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = RightKhata/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		F08A513AC3AF92983EC626D2 /* libPods-RightKhata.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-RightKhata.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = RightKhata/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* RightKhata-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "RightKhata-Bridging-Header.h"; path = "RightKhata/RightKhata-Bridging-Header.h"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -39,13 +39,22 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				53036BEEB2BE308D54B5301A /* libPods-RightKhata.a in Frameworks */,
+				5C1E677B65E60C28DFC0969D /* libPods-RightKhata.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		082E5666BA2E4FF4BFFC3447 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C9A2E32989854B1B9F950CDB /* Inter.ttf */,
+			);
+			name = Resources;
+			path = "";
+			sourceTree = "<group>";
+		};
 		13B07FAE1A68108700A75B9A /* RightKhata */ = {
 			isa = PBXGroup;
 			children = (
@@ -55,41 +64,25 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
-				A0EDC3F58652D297E97AB606 /* PrivacyInfo.xcprivacy */,
+				D0E40C516792EC1887A772FA /* PrivacyInfo.xcprivacy */,
 			);
 			name = RightKhata;
-			sourceTree = "<group>";
-		};
-		19209E01C30865F9EFD25EC8 /* ExpoModulesProviders */ = {
-			isa = PBXGroup;
-			children = (
-				3DDA7CC2C591AAC501FB23E9 /* RightKhata */,
-			);
-			name = ExpoModulesProviders;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				F08A513AC3AF92983EC626D2 /* libPods-RightKhata.a */,
+				96E768773265FAE5E98D3B94 /* libPods-RightKhata.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		3DDA7CC2C591AAC501FB23E9 /* RightKhata */ = {
+		55BE13B880DE9F5738E2F076 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				1A1D76B330808AB861B10291 /* ExpoModulesProvider.swift */,
-			);
-			name = RightKhata;
-			sourceTree = "<group>";
-		};
-		77DD2246A4A504F511518CDD /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				8A28891D14D4E4FAF4264518 /* Pods-RightKhata.debug.xcconfig */,
-				E33AACBA82BC7A9E9E9BFC11 /* Pods-RightKhata.release.xcconfig */,
+				AC00FD85044B9D246365A74E /* Pods-RightKhata.debug.xcconfig */,
+				87049B6C44A1E03FD81AB195 /* Pods-RightKhata.release.xcconfig */,
 			);
 			name = Pods;
 			path = Pods;
@@ -109,9 +102,9 @@
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
-				D2833281E9E34BDB834A8846 /* Resources */,
-				77DD2246A4A504F511518CDD /* Pods */,
-				19209E01C30865F9EFD25EC8 /* ExpoModulesProviders */,
+				082E5666BA2E4FF4BFFC3447 /* Resources */,
+				55BE13B880DE9F5738E2F076 /* Pods */,
+				84A7C30F774FA6267594C7D6 /* ExpoModulesProviders */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -126,6 +119,22 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		84A7C30F774FA6267594C7D6 /* ExpoModulesProviders */ = {
+			isa = PBXGroup;
+			children = (
+				8D9B2CACD17F435A7373F2D5 /* RightKhata */,
+			);
+			name = ExpoModulesProviders;
+			sourceTree = "<group>";
+		};
+		8D9B2CACD17F435A7373F2D5 /* RightKhata */ = {
+			isa = PBXGroup;
+			children = (
+				2BD89696941551CEC3427EA2 /* ExpoModulesProvider.swift */,
+			);
+			name = RightKhata;
+			sourceTree = "<group>";
+		};
 		BB2F792B24A3F905000567C9 /* Supporting */ = {
 			isa = PBXGroup;
 			children = (
@@ -133,15 +142,6 @@
 			);
 			name = Supporting;
 			path = RightKhata/Supporting;
-			sourceTree = "<group>";
-		};
-		D2833281E9E34BDB834A8846 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				590511A18ECB4DECB208EEF6 /* Inter.ttf */,
-			);
-			name = Resources;
-			path = "";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -152,14 +152,14 @@
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "RightKhata" */;
 			buildPhases = (
 				08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */,
-				F8F1A3C6183563414AF04A6E /* [Expo] Configure project */,
+				F70281D4150987B1AE000196 /* [Expo] Configure project */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
-				2997EAD57DDF4A7683AC483F /* Upload Debug Symbols to Sentry */,
-				72B09EAEF4C2799CE303BB8C /* [CP] Embed Pods Frameworks */,
+				2D905112DB034FE39F784C0E /* Upload Debug Symbols to Sentry */,
+				F351D551802F8BEAFFBB6FC4 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -209,8 +209,8 @@
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
-				F8F19C871BAB4BDD813A7953 /* Inter.ttf in Resources */,
-				C889AD943C0575C946F9935F /* PrivacyInfo.xcprivacy in Resources */,
+				D27F315CFF1B41A78CF21D0D /* Inter.ttf in Resources */,
+				BDCF7DD652271B2076E3832E /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -254,7 +254,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		2997EAD57DDF4A7683AC483F /* Upload Debug Symbols to Sentry */ = {
+		2D905112DB034FE39F784C0E /* Upload Debug Symbols to Sentry */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -267,24 +267,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh `${NODE_BINARY:-node} --print \"require('path').dirname(require.resolve('@sentry/react-native/package.json')) + '/scripts/sentry-xcode-debug-files.sh'\"`";
-		};
-		72B09EAEF4C2799CE303BB8C /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-RightKhata/Pods-RightKhata-frameworks.sh",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermes.framework/hermes",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermes.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RightKhata/Pods-RightKhata-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
 		};
 		800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -336,7 +318,25 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RightKhata/Pods-RightKhata-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		F8F1A3C6183563414AF04A6E /* [Expo] Configure project */ = {
+		F351D551802F8BEAFFBB6FC4 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-RightKhata/Pods-RightKhata-frameworks.sh",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermes.framework/hermes",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermes.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RightKhata/Pods-RightKhata-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		F70281D4150987B1AE000196 /* [Expo] Configure project */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -363,7 +363,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
-				5737B5F3C1E9654AC66D4643 /* ExpoModulesProvider.swift in Sources */,
+				94683359DF9011C13621CA34 /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -372,7 +372,7 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8A28891D14D4E4FAF4264518 /* Pods-RightKhata.debug.xcconfig */;
+			baseConfigurationReference = AC00FD85044B9D246365A74E /* Pods-RightKhata.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -408,7 +408,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = E33AACBA82BC7A9E9E9BFC11 /* Pods-RightKhata.release.xcconfig */;
+			baseConfigurationReference = 87049B6C44A1E03FD81AB195 /* Pods-RightKhata.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;

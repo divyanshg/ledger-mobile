@@ -144,14 +144,14 @@ export default function CommitteeSettingsPage() {
 
   return (
     <View className="flex-1 bg-white">
-      <View className="ios:pt-[60px] android:pt-[15px] bg-brand-blue px-4 pb-4">
+      <View className="ios:pt-[60px] android:pt-[40px] bg-brand-blue px-4 pb-4">
         <ScreenHeader title="Committee Settings" backBtnEnabled darkMode />
       </View>
 
       <KeyboardAwareScrollView
         style={{ flex: 1 }}
         className="p-4"
-        keyboardShouldPersistTaps="handled"
+      keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
       >

@@ -102,7 +102,7 @@ export function EntryTable({
             </View>
           </View>
         </RoleGate>
-        <RoleGate allowRoles={['ADMIN']}>
+        <RoleGate allowRoles={['ADMIN', 'STAFF']}>
           <View className="flex w-1/2 flex-row items-center">
             <View className="flex w-1/2 flex-1 items-center justify-center">
               <Text size="xs" className="text-center text-[8px]">

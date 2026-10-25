@@ -8,16 +8,16 @@ import { Stack } from 'expo-router';
 import * as Updates from 'expo-updates';
 import React, { useEffect, useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
+import FlashMessage from 'react-native-flash-message';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import Animated, {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import FlashMessage from 'react-native-flash-message';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Toaster } from 'sonner-native';
 
 import { APIProvider } from '@/api';
@@ -156,25 +156,20 @@ function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView
-        style={{ flex: 1 }}
-        edges={['top', 'left', 'right', 'bottom']}
+      <GestureHandlerRootView
+        style={styles.container}
+        className={theme.dark ? `dark` : undefined}
       >
-        <GestureHandlerRootView
-          style={styles.container}
-          className={theme.dark ? `dark` : undefined}
-        >
-          <KeyboardProvider>
-            <ThemeProvider value={theme}>
-              <APIProvider>
-                <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
-              </APIProvider>
-            </ThemeProvider>
-          </KeyboardProvider>
-          <FlashMessage position="top" />
-          <Toaster />
-        </GestureHandlerRootView>
-      </SafeAreaView>
+        <KeyboardProvider>
+          <ThemeProvider value={theme}>
+            <APIProvider>
+              <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+            </APIProvider>
+          </ThemeProvider>
+        </KeyboardProvider>
+        <FlashMessage position="top" />
+        <Toaster />
+      </GestureHandlerRootView>
     </SafeAreaProvider>
   );
 }

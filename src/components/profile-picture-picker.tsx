@@ -12,6 +12,7 @@ import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
 import ImageViewing from 'react-native-image-viewing';
 
+import { useAuth } from '@/lib/auth';
 import { useProfilePictureUpload } from '@/lib/hooks';
 
 import { Image } from './ui/image';
@@ -136,16 +137,14 @@ function ActionSheet({
                 className="flex-row items-center gap-4 rounded-xl p-4 active:bg-gray-100"
               >
                 <View
-                  className={`size-10 items-center justify-center rounded-full ${
-                    option.destructive ? 'bg-red-100' : 'bg-blue-100'
-                  }`}
+                  className={`size-10 items-center justify-center rounded-full ${option.destructive ? 'bg-red-100' : 'bg-blue-100'
+                    }`}
                 >
                   {option.icon}
                 </View>
                 <Text
-                  className={`text-base font-medium ${
-                    option.destructive ? 'text-red-600' : 'text-gray-900'
-                  }`}
+                  className={`text-base font-medium ${option.destructive ? 'text-red-600' : 'text-gray-900'
+                    }`}
                 >
                   {option.label}
                 </Text>
@@ -154,7 +153,7 @@ function ActionSheet({
           </View>
 
           {/* Cancel Button */}
-          <View className="mx-4 mt-2 mb-8">
+          <View className="mx-4 mb-8 mt-2">
             <Pressable
               onPress={onClose}
               className="items-center rounded-xl bg-gray-100 py-4 active:bg-gray-200"
@@ -184,6 +183,7 @@ export function ProfilePicturePicker({
     takePhoto,
     confirmRemovePicture,
   } = useProfilePictureUpload();
+  const token = useAuth.use.token();
 
   const getActionSheetOptions = useCallback((): ActionSheetOption[] => {
     const options: ActionSheetOption[] = [];
@@ -224,7 +224,16 @@ export function ProfilePicturePicker({
     return options;
   }, [currentPictureUrl, editable, takePhoto, pickImage, confirmRemovePicture]);
 
-  const images = currentPictureUrl ? [{ uri: currentPictureUrl }] : [];
+  const images = currentPictureUrl
+    ? [
+      {
+        uri: currentPictureUrl,
+        ...(token?.access && currentPictureUrl.includes('/upload/file/')
+          ? { headers: { Authorization: `Bearer ${token.access}` } }
+          : {}),
+      },
+    ]
+    : [];
 
   return (
     <View className="items-center">

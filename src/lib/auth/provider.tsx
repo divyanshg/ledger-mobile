@@ -55,8 +55,10 @@ export default function AuthProvider({
     }
 
     // Handle successful response with error code
-    if (error?.response?.data.code === 401) {
-      console.log('AUTH CONTEXT: 401 Unauthorized - signing out');
+    // Only sign out on 401 if this is a genuine auth failure
+    // (the interceptor already retried with a refreshed token)
+    if (error?.response?.data.code === 401 && error?.config?._retry) {
+      console.log('AUTH CONTEXT: 401 after refresh retry - signing out');
       handleAuthError();
       return;
     }

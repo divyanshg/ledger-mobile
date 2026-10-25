@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 
 import { useGetProfile } from '@/api/auth/use-get-profile';
 import { uploadToS3 } from '@/api/upload';
+import { normalizeImageMimeType } from '@/api/upload/types';
 import {
   type AllowedProfilePictureMimeType,
   PROFILE_PICTURE_CONSTRAINTS,
@@ -75,8 +76,9 @@ async function processImageUpload(
   handlers: UploadHandlers
 ) {
   const fileName = asset.fileName || `profile-picture-${Date.now()}.jpg`;
-  const mimeType = (asset.mimeType ||
-    'image/jpeg') as AllowedProfilePictureMimeType;
+  const rawMimeType = asset.mimeType || 'image/jpeg';
+  const mimeType = (normalizeImageMimeType(rawMimeType) ??
+    rawMimeType) as AllowedProfilePictureMimeType;
   const fileSize = asset.fileSize || 0;
 
   if (!validateImage(mimeType, fileSize)) return;
@@ -98,6 +100,7 @@ async function processImageUpload(
       uploadUrl: presignedUrlResponse.uploadUrl,
       fileUri: asset.uri,
       mimeType,
+      fileKey: presignedUrlResponse.fileKey,
       onProgress: setUploadProgress,
     });
 

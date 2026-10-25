@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { Image } from '@/components/ui/image';
 import { AlertCircle, FileText, RefreshCw, X } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
@@ -10,6 +10,7 @@ import {
   type LocalAttachment,
 } from '@/api/upload';
 import { Text } from '@/components/ui';
+import { getProxyFileUrl } from '@/lib/utils';
 
 interface AttachmentThumbnailProps {
   attachment: LocalAttachment | Attachment;
@@ -63,7 +64,7 @@ export function AttachmentThumbnail({
   const isImage = isImageMimeType(attachment.mimeType);
   const imageUri = isLocal
     ? (attachment as LocalAttachment).localUri
-    : (attachment as Attachment).fileUrl;
+    : getProxyFileUrl((attachment as Attachment).fileKey);
   const isUploading = localAttachment?.status === 'uploading';
   const hasError = localAttachment?.status === 'error';
 

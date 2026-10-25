@@ -2,11 +2,18 @@ import { FlashList } from '@shopify/flash-list';
 import React from 'react';
 import { View } from 'react-native';
 
-import { type Transaction } from '@/api/ledger';
+import { type AdjustedTransaction } from '@/api/ledger';
 import TransactionItem from '@/components/common/transaction-item';
 import { EmptyList, Text } from '@/components/ui';
+import { useRoles } from '@/lib/providers/roles-provider';
 
-function Table({ entries }: { entries: Transaction[] }) {
+function Table({ entries }: { entries: AdjustedTransaction[] }) {
+  const { activeRole } = useRoles();
+  const isAdmin = activeRole === 'ADMIN' || activeRole === 'STAFF';
+
+  const pendingColor = isAdmin ? 'text-red-500' : 'text-emerald-600';
+  const paidColor = isAdmin ? 'text-emerald-600' : 'text-red-500';
+
   return (
     <View className="flex-1">
       <View className="flex flex-row items-center justify-between">
@@ -42,7 +49,7 @@ function Table({ entries }: { entries: Transaction[] }) {
 function PendingBalanceTable({
   transactions,
 }: {
-  transactions: Transaction[];
+  transactions: AdjustedTransaction[];
 }) {
   return (
     <View className="flex-1">

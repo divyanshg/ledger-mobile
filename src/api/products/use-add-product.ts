@@ -1,6 +1,7 @@
 import type { AxiosError } from 'axios';
 import { createMutation } from 'react-query-kit';
 
+import { queryClient } from '../common/api-provider';
 import api from '../common/client';
 
 export type CreateProductDto = {
@@ -32,4 +33,8 @@ export const useAddProduct = createMutation<Response, Variables, AxiosError>({
       method: 'POST',
       data: variables,
     }).then((response) => response.data),
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['products'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-products'] });
+  },
 });

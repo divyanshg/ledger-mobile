@@ -3,8 +3,34 @@ import { Linking } from 'react-native';
 import { twMerge } from 'tailwind-merge';
 import type { StoreApi, UseBoundStore } from 'zustand';
 
+import { Env } from '@env';
+
 export function openLinkInBrowser(url: string) {
   Linking.canOpenURL(url).then((canOpen) => canOpen && Linking.openURL(url));
+}
+
+/**
+ * Normalize an AWS presigned URL so it loads correctly on Android.
+ *
+ * Android's native image loader (Glide) double-encodes `+` characters in the
+ * query string (treating them as spaces and re-encoding to `%2B`), which
+ * invalidates the AWS HMAC signature. Replacing every `+` in the query string
+ * with `%20` before handing the URL to the image component prevents this.
+ */
+export function normalizeS3Url(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const idx = url.indexOf('?');
+  if (idx === -1) return url;
+  return url.slice(0, idx + 1) + url.slice(idx + 1).replace(/\+/g, '%20');
+}
+
+/**
+ * Build a proxy URL for an S3 file key so the image is served through
+ * our API instead of a presigned S3 URL.  This avoids the Glide
+ * percent-encoding bug on Android.
+ */
+export function getProxyFileUrl(fileKey: string): string {
+  return `${Env.API_URL}/upload/file/${fileKey}`;
 }
 
 type WithSelectors<S> = S extends { getState: () => infer T }
@@ -147,4 +173,21 @@ export function extractPhoneFromAuthIds(
   }
 
   return null;
+}
+
+// Admin-side sign convention (account-card.tsx): "+" green, "−" red
+export function formatSignedAmount(amount: number | string) {
+  const num = Number(amount);
+  if (num > 0) return `+${formatAmount(num)}`;
+  if (num < 0) return `−${formatAmount(Math.abs(num))}`;
+  return formatAmount(0);
+}
+
+export function signedAmountColor(amount: number | string) {
+  const num = Number(amount);
+  return num > 0
+    ? 'text-emerald-600'
+    : num < 0
+      ? 'text-red-600'
+      : 'text-gray-900';
 }

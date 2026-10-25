@@ -29,6 +29,7 @@ export const usePasswordLogin = () => {
           signIn({
             access: resData?.access_token!,
             refresh: resData?.refresh_token!,
+            expiresAt: Date.now() + (resData?.expires_in ?? 900) * 1000,
           });
           if (resData?.user) {
             setUser({

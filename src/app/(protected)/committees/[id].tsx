@@ -1,7 +1,6 @@
 /* eslint-disable max-lines-per-function */
 import { skipToken } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { Calendar, Plus, Settings, Users } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -34,7 +33,7 @@ export default function CommitteeDetailsPage() {
   const [activeTab, setActiveTab] = useState<TabType>('members');
   const [selectedAccountIds, setSelectedAccountIds] = useState<string[]>([]);
   const { activeRole } = useRoles();
-  const isAdmin = activeRole === 'ADMIN';
+  const isAdmin = activeRole === 'ADMIN' || activeRole === 'STAFF';
 
   const addMemberModal = useModal();
 
@@ -97,9 +96,8 @@ export default function CommitteeDetailsPage() {
 
   return (
     <View className="flex-1 bg-brand-gray">
-      <StatusBar style="dark" />
       {/* Header */}
-      <View className="ios:pt-[16px] android:pt-[24px] bg-brand-blue px-4 pb-4">
+      <View className="ios:pt-[56px] android:pt-[40px] bg-brand-blue px-4 pb-4">
         <View className="flex flex-row items-center justify-between">
           {/* <ScreenHeader title="" backBtnEnabled darkMode /> */}
           <BackBtn backBtnEnabled={true} backBtnBehaviour="back" darkMode />
@@ -255,7 +253,7 @@ export default function CommitteeDetailsPage() {
       {/* Add Member Button (Admin Only) */}
       <RoleGate allowRoles={['ADMIN']}>
         {activeTab === 'members' && remainingSlots > 0 && (
-          <View className="border-t border-gray-200 bg-white p-4">
+          <View className="android:pb-14 border-t border-gray-200 bg-white p-4">
             <Button
               label={`Add Members (${remainingSlots} slots remaining)`}
               onPress={() => addMemberModal.present()}

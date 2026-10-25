@@ -29,7 +29,7 @@ function AccountTablesTabs({
 }) {
   const router = useRouter();
   const { activeRole } = useRoles();
-  const isAdmin = activeRole === 'ADMIN';
+  const isAdmin = activeRole === 'ADMIN' || activeRole === 'STAFF';
 
   const tabs = [
     { key: 'entries', label: 'Entries', isPremium: false },
@@ -87,12 +87,12 @@ function AccountTablesTabs({
         {['entries', 'pending'].includes(activeTab) && (
           <>
             <RoleGate allowRoles={['ADMIN']}>
-              <View className="shrink-0 px-4">
+              <View className="android:pb-12 shrink-0 px-4">
                 <TransactionFormBtns accountId={account.id} />
               </View>
             </RoleGate>
             <RoleGate allowRoles={['USER']}>
-              <View className="shrink-0 px-4 pb-4">
+              <View className="android:pb-12 shrink-0 px-4 pb-4">
                 <Button
                   label="View Products & Shop"
                   className="bg-brand-blue"
@@ -104,7 +104,7 @@ function AccountTablesTabs({
         )}
         {activeTab === 'interest' && isAdmin && (
           <RoleGate allowRoles={['ADMIN']}>
-            <View className="absolute inset-x-0 bottom-0 w-full shrink-0 px-4">
+            <View className="android:pb-12 absolute inset-x-0 bottom-0 w-full shrink-0 px-4">
               <Button
                 label="Add"
                 className="h-14 rounded-xl bg-blue-800"

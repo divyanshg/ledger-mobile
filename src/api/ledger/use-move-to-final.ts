@@ -32,6 +32,10 @@ export const useMoveToFinal = createMutation<Response, Variables, APIError>({
       queryKey: ['accounts'],
     });
 
+    queryClient.invalidateQueries({
+      queryKey: ['balance-overview'],
+    });
+
     router.back();
   },
 });

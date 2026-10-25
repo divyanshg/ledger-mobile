@@ -18,7 +18,9 @@ import { z } from 'zod';
 
 import { useAddExistingUser } from '@/api/admin/use-add-existing-user';
 import { useCreateUser } from '@/api/admin/use-create-user';
+import { useGetAgents } from '@/api/agents';
 import api from '@/api/common/client';
+import AgentPicker from '@/components/agent-picker';
 import { BaseView, Button, Text } from '@/components/ui';
 import ScreenHeader from '@/components/ui/screen-header';
 import type { APIResponse } from '@/types';
@@ -59,9 +61,14 @@ export default function AddUserPage() {
   const [step, setStep] = useState<WizardStep>('phone');
   const [existingUser, setExistingUser] = useState<any>(null);
   const [isCheckingUser, setIsCheckingUser] = useState(false);
+  const [assignedAgentUserId, setAssignedAgentUserId] = useState<
+    string | undefined
+  >(undefined);
 
   const { mutateAsync: createUser } = useCreateUser();
   const { mutateAsync: addExistingUser } = useAddExistingUser();
+  const { data: agentsData } = useGetAgents();
+  const agents = agentsData?.data ?? [];
 
   const phoneForm = useForm({ resolver: zodResolver(phoneSchema) });
   const createUserForm = useForm({ resolver: zodResolver(createUserSchema) });
@@ -100,6 +107,7 @@ export default function AddUserPage() {
         phoneNumber: `+91${data.phoneNumber}`,
         adminDisplayName: displayName || undefined,
         role: 'USER',
+        assignedAgentUserId,
       } as any),
       {
         success: () => {
@@ -117,6 +125,7 @@ export default function AddUserPage() {
       addExistingUser({
         userId: existingUser.id,
         adminDisplayName: data.displayName || undefined,
+        assignedAgentUserId,
       }),
       {
         success: () => {
@@ -265,6 +274,12 @@ export default function AddUserPage() {
                 </Text>
               </View>
 
+              <AgentPicker
+                agents={agents}
+                value={assignedAgentUserId}
+                onChange={setAssignedAgentUserId}
+              />
+
               <Button
                 onPress={addExistingUserForm.handleSubmit(
                   handleAddExistingUser
@@ -339,6 +354,12 @@ export default function AddUserPage() {
                   />
                 )}
               </View>
+
+              <AgentPicker
+                agents={agents}
+                value={assignedAgentUserId}
+                onChange={setAssignedAgentUserId}
+              />
 
               <Button
                 onPress={createUserForm.handleSubmit(handleCreateUser)}

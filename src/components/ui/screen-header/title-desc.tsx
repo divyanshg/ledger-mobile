@@ -25,6 +25,7 @@ export const TitleDesc = ({ title, desc, headerType, darkMode }: Props) => {
             size="xl"
             className={cn('font-bold text-start', titleColor)}
             numberOfLines={2}
+            testID={title.toLowerCase().replaceAll(' ', '-') + '-screen-header'}
           >
             {title}
           </Text>

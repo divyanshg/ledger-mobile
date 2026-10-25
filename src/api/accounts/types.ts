@@ -28,6 +28,8 @@ export interface Account {
   userId: string;
   adminId: string;
   id: string;
+  adminProfileId: string;
+  assignedAgentUserId: string | null;
   _count: {
     transactions: number;
   };

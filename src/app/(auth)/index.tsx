@@ -1,10 +1,10 @@
 /* eslint-disable max-lines-per-function */
 import { Link } from 'expo-router';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Image } from '@/components/ui';
+import { Button } from '@/components/ui';
 
 export default function Login() {
   return (
@@ -20,8 +20,8 @@ export default function Login() {
             <View className="shadow-xl shadow-black/20">
               <Image
                 source={require('../../../assets/transparent.png')}
-                resizeMode="cover"
-                className="size-48 rounded-[32px]"
+                resizeMode="contain"
+                style={{ width: 192, height: 192, borderRadius: 32 }}
               />
             </View>
 
@@ -57,7 +57,7 @@ export default function Login() {
                  Styled as a premium 'ghost' or 'outline' button. 
                  Using slate-100 bg creates a nice tactile area without heavy borders.
               */}
-              <Link href={'/phone-number'} asChild>
+              <Link href={'/phone-number'} asChild testID="login-phone-button">
                 <Button
                   className="h-16 w-full rounded-2xl border border-brand-blue bg-brand-blue"
                   variant="outline"

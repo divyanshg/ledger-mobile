@@ -75,7 +75,7 @@ function InterestConfigHeader({ config }: InterestConfigHeaderProps) {
   const { totalInterest, total } = computeTotalTillDate(config);
 
   return (
-    <View className="ios:pt-[16px] android:pt-[15px] shrink-0 bg-brand-blue px-[16px] pb-3">
+    <View className="ios:pt-[56px] android:pt-[40px] shrink-0 bg-brand-blue px-[16px] pb-3">
       {/* Back button */}
       <Pressable
         onPress={() => router.back()}
@@ -335,6 +335,11 @@ function InterestConfigurationDetailsPage() {
   const isLoading = isLoadingConfig || isLoadingEntries;
 
   const { isRefreshing, onRefresh } = usePullToRefresh(refetchConfigs, refetchEntries);
+
+  const refetch = () => {
+    refetchConfigs();
+    refetchEntries();
+  };
 
   const handleRecordPayment = (entry: InterestEntry) => {
     setSelectedEntry(entry);

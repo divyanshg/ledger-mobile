@@ -1,8 +1,6 @@
-/* eslint-disable max-lines-per-function */
-import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { ExternalLink, FileText, X } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Dimensions,
@@ -21,6 +19,8 @@ import {
   type LocalAttachment,
 } from '@/api/upload/types';
 import { Text } from '@/components/ui';
+import { Image } from '@/components/ui/image';
+import { getProxyFileUrl } from '@/lib/utils';
 
 interface AttachmentViewerProps {
   attachment: Attachment | LocalAttachment | null;
@@ -93,8 +93,7 @@ function useOpenExternal(
         const response = await getDownloadUrl({
           fileKey: (attachment as Attachment).fileKey,
         });
-        if (response?.downloadUrl)
-          await Linking.openURL(response.downloadUrl);
+        if (response?.downloadUrl) await Linking.openURL(response.downloadUrl);
       }
     } finally {
       setIsLoading(false);
@@ -112,48 +111,15 @@ export function AttachmentViewer({
   const { mutateAsync: getDownloadUrl } = useGetDownloadUrl();
   const { isLoading, handleOpen } = useOpenExternal(attachment, getDownloadUrl);
 
-  // For remote attachments, we need to fetch a signed URL
-  const [signedUrl, setSignedUrl] = useState<string | null>(null);
-  const [isLoadingUrl, setIsLoadingUrl] = useState(false);
-
-  useEffect(() => {
-    if (!attachment || !visible) {
-      setSignedUrl(null);
-      return;
-    }
-
-    // Local attachments don't need signed URLs
-    if (isLocalAttachment(attachment)) {
-      return;
-    }
-
-    // Fetch signed URL for remote attachments
-    const fetchSignedUrl = async () => {
-      setIsLoadingUrl(true);
-      try {
-        const response = await getDownloadUrl({
-          fileKey: attachment.fileKey,
-        });
-        if (response?.downloadUrl) {
-          setSignedUrl(response.downloadUrl);
-        }
-      } catch (error) {
-        console.error('Failed to fetch signed URL:', error);
-      } finally {
-        setIsLoadingUrl(false);
-      }
-    };
-
-    fetchSignedUrl();
-  }, [attachment, visible, getDownloadUrl]);
-
   if (!attachment) return null;
 
   const isLocal = isLocalAttachment(attachment);
   const isImage = isImageMimeType(attachment.mimeType);
 
-  // Use local URI for local attachments, signed URL for remote ones
-  const imageUri = isLocal ? attachment.localUri : signedUrl;
+  // Local attachments use localUri, remote images use proxy URL
+  const imageUri = isLocal
+    ? attachment.localUri
+    : getProxyFileUrl(attachment.fileKey);
 
   return (
     <Modal
@@ -171,23 +137,12 @@ export function AttachmentViewer({
           isLoading={isLoading}
         />
         <View style={styles.content}>
-          {isLoadingUrl ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color="#fff" />
-              <Text style={styles.loadingText}>Loading...</Text>
-            </View>
-          ) : isImage ? (
-            imageUri ? (
-              <Image
-                source={{ uri: imageUri }}
-                style={styles.image}
-                contentFit="contain"
-              />
-            ) : (
-              <View style={styles.loadingContainer}>
-                <Text style={styles.loadingText}>Failed to load image</Text>
-              </View>
-            )
+          {isImage ? (
+            <Image
+              source={{ uri: imageUri }}
+              style={styles.image}
+              contentFit="contain"
+            />
           ) : (
             <View style={styles.pdfContainer}>
               <FileText size={80} color="#ef4444" />

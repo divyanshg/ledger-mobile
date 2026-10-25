@@ -4,10 +4,20 @@ import React from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { type AdjustedTransaction } from '@/api/ledger';
+import { useRoles } from '@/lib/providers/roles-provider';
 import { formatAmount } from '@/lib/utils';
 
 function TransactionItem(transaction: AdjustedTransaction) {
   const router = useRouter();
+  const { activeRole } = useRoles();
+  const isAdmin = activeRole === 'ADMIN' || activeRole === 'STAFF';
+
+  const pendingColors = isAdmin
+    ? { bg: '#FEF5F5', text: '#dc2626' }
+    : { bg: '#F2FBF8', text: '#059669' };
+  const paidColors = isAdmin
+    ? { bg: '#F2FBF8', text: '#059669' }
+    : { bg: '#FEF5F5', text: '#dc2626' };
 
   const handlePress = () => {
     router.push({
@@ -48,9 +58,9 @@ function TransactionItem(transaction: AdjustedTransaction) {
         </View>
 
         <View style={styles.rightSection}>
-          <View style={[styles.amountBox, { backgroundColor: '#FEF5F5' }]}>
+          <View style={[styles.amountBox, { backgroundColor: pendingColors.bg }]}>
             <Text
-              style={[styles.amountText, { color: '#dc2626' }]}
+              style={[styles.amountText, { color: pendingColors.text }]}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.5}
@@ -58,9 +68,9 @@ function TransactionItem(transaction: AdjustedTransaction) {
               {formatAmount(transaction.pending, 'currency', 0)}
             </Text>
           </View>
-          <View style={[styles.amountBox, { backgroundColor: '#F2FBF8' }]}>
+          <View style={[styles.amountBox, { backgroundColor: paidColors.bg }]}>
             <Text
-              style={[styles.amountText, { color: '#059669' }]}
+              style={[styles.amountText, { color: paidColors.text }]}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.5}

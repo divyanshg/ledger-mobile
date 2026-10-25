@@ -4,7 +4,6 @@ import dayjs from 'dayjs';
 import * as Print from 'expo-print';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, Calendar, Download, Search } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import {
@@ -473,9 +472,8 @@ export default function DashboardMetrics() {
 
   return (
     <View className="flex-1 bg-gray-50">
-      <StatusBar style="dark" />
       {/* Navbar */}
-      <View className="ios:pt-4 android:pt-6 flex-row items-center bg-[#0056D2] px-4 pb-2">
+      <View className="ios:pt-[56px] android:pt-[40px] flex-row items-center bg-[#0056D2] px-4 pb-2">
         <TouchableOpacity onPress={() => router.back()} className="mr-4">
           <ArrowLeft color="white" size={24} />
         </TouchableOpacity>

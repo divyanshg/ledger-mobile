@@ -45,6 +45,7 @@ export default function EmailLogin() {
             signIn({
               access: data?.access_token!,
               refresh: data?.refresh_token!,
+              expiresAt: Date.now() + (data?.expires_in ?? 900) * 1000,
             });
 
             if (data?.user) {

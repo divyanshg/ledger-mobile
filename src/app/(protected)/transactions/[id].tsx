@@ -14,7 +14,7 @@ import { Text, View } from '@/components/ui';
 import ScreenHeader from '@/components/ui/screen-header';
 import { formatAmount } from '@/lib/utils';
 
-function PaymentAllocationItem({
+function PurchaseAllocationItem({
   allocation,
 }: {
   allocation: AdjustedTransaction['paymentAllocations'][number];
@@ -58,9 +58,9 @@ function TransactionDetails() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={styles.header} className="ios:pt-[56px] android:pt-[40px]">
         <ScreenHeader
-          title="Payment Allocations"
+          title="Purchase Allocations"
           backBtnEnabled={true}
           darkMode
         />
@@ -150,19 +150,19 @@ function TransactionDetails() {
         {/* Payment Allocations */}
         <View style={styles.allocationsSection}>
           <Text style={styles.sectionTitle}>
-            Payment Allocations ({transaction.paymentAllocations.length})
+            Purchase Allocations ({transaction.paymentAllocations.length})
           </Text>
 
           {transaction.paymentAllocations.length > 0 ? (
             transaction.paymentAllocations.map((allocation) => (
-              <PaymentAllocationItem
+              <PurchaseAllocationItem
                 key={allocation.paymentId}
                 allocation={allocation}
               />
             ))
           ) : (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyText}>No payment allocations found</Text>
+              <Text style={styles.emptyText}>No purchase allocations found</Text>
             </View>
           )}
         </View>
@@ -185,7 +185,6 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: '#1e40af',
-    paddingTop: 40,
     paddingHorizontal: 16,
     paddingBottom: 16,
   },

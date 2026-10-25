@@ -2,14 +2,16 @@
 import { useRouter } from 'expo-router';
 import { Pencil } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { type Product } from '@/api/products';
+import { useRoles } from '@/lib/providers/roles-provider';
 import { useCart } from '@/lib/stores';
 import { formatAmountFull } from '@/lib/utils';
 
 import RoleGate from '../role-gate';
 import { Button } from './button';
+import { Image } from './image';
 
 type ProductCardProps = {
   product: Product;
@@ -25,6 +27,7 @@ export default function ProductCard({
   showEditButton,
 }: ProductCardProps) {
   const router = useRouter();
+  const { activeRole } = useRoles();
   const { addItem, getCartItems } = useCart();
   const [isAdding, setIsAdding] = useState(false);
 
@@ -52,7 +55,7 @@ export default function ProductCard({
           <Image
             source={{ uri: product.image }}
             className="h-40 w-full"
-            resizeMode="contain"
+            contentFit="contain"
           />
         ) : (
           <View className="h-40 w-full items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
@@ -100,7 +103,7 @@ export default function ProductCard({
               disabled={isAdding}
             />
           </RoleGate>
-        ) : showEditButton ? (
+        ) : showEditButton && activeRole !== 'STAFF' ? (
           <Pressable
             onPress={() => router.push(`/edit-product/${product.id}`)}
             className="h-9 flex-row items-center justify-center gap-x-1.5 rounded-xl bg-slate-100"

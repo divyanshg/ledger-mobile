@@ -123,7 +123,7 @@ export const Options = React.forwardRef<BottomSheetModal, OptionsProps>(
           </View>
 
           {/* Fixed Bottom Button */}
-          <View className="pb-8 pt-4">
+          <View className="android:pb-16 pb-8 pt-4">
             <TouchableOpacity
               onPress={onClose}
               className="items-center justify-center rounded-xl bg-[#0056D2] py-4 active:opacity-90"

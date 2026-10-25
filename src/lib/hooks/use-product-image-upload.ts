@@ -8,6 +8,7 @@ import {
   useGetProductImagePresignedUrl,
 } from '@/api/products/use-product-image-presigned-url';
 import { uploadToS3 } from '@/api/upload';
+import { normalizeImageMimeType } from '@/api/upload/types';
 
 export interface SelectedImage {
   uri: string;
@@ -66,8 +67,9 @@ function processAsset(
   asset: ImagePicker.ImagePickerAsset
 ): SelectedImage | null {
   const fileName = asset.fileName || `product-image-${Date.now()}.jpg`;
-  const mimeType = (asset.mimeType ||
-    'image/jpeg') as AllowedProductImageMimeType;
+  const rawMimeType = asset.mimeType || 'image/jpeg';
+  const mimeType = (normalizeImageMimeType(rawMimeType) ??
+    rawMimeType) as AllowedProductImageMimeType;
   const fileSize = asset.fileSize || 0;
   if (!validateImage(mimeType, fileSize)) return null;
   return { uri: asset.uri, fileName, mimeType, fileSize };
@@ -112,15 +114,18 @@ export function useProductImageUpload() {
     try {
       setIsUploading(true);
       setUploadProgress(0);
-      const { uploadUrl, fileUrl } = await getPresignedUrl.mutateAsync({
-        fileName: selectedImage.fileName,
-        mimeType: selectedImage.mimeType,
-        fileSize: selectedImage.fileSize,
-      });
+      const { uploadUrl, fileKey, fileUrl } = await getPresignedUrl.mutateAsync(
+        {
+          fileName: selectedImage.fileName,
+          mimeType: selectedImage.mimeType,
+          fileSize: selectedImage.fileSize,
+        }
+      );
       const uploadResult = await uploadToS3({
         uploadUrl,
         fileUri: selectedImage.uri,
         mimeType: selectedImage.mimeType,
+        fileKey,
         onProgress: setUploadProgress,
       });
       if (!uploadResult.success)

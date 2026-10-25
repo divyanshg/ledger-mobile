@@ -1,11 +1,9 @@
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
-
-import { Image } from './ui';
+import { ActivityIndicator, Image, Text, View } from 'react-native';
 
 export default function Splashscreen() {
   return (
-    <View className="flex-1 items-center justify-center bg-brand-blue">
+    <View className="bg-brand-red flex-1 items-center justify-center">
       {/* 1. CENTERED BRANDING
          Removed flex-1 here so it stops pushing the loader down.
       */}
@@ -14,8 +12,8 @@ export default function Splashscreen() {
         <View className="shadow-xl shadow-black/20">
           <Image
             source={require('../../assets/transparent.png')}
-            resizeMode="cover"
-            className="size-48 rounded-[32px]"
+            resizeMode="contain"
+            style={{ width: 192, height: 192, borderRadius: 32 }}
           />
         </View>
 
@@ -33,7 +31,7 @@ export default function Splashscreen() {
          Now naturally flows directly below the branding.
       */}
       <View className="mt-12">
-        <ActivityIndicator size="large" color="#60a5fa" />
+        <ActivityIndicator size="large" color="#fff" />
         {/* #60a5fa is tailwind blue-400 */}
       </View>
     </View>

@@ -79,6 +79,7 @@ module.exports = {
     blue: '#0752AD',
     gray: '#F2F4F7',
     green: '#39824E',
+    red: '#AD2228',
     primary: '#A80751',
     'dark-gray': '#F0F2F4',
     'light-gray': '#F7F7F7',

@@ -12,7 +12,6 @@ import {
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { toast } from 'sonner-native';
 
-import { queryClient } from '@/api';
 import type { Product } from '@/api/products/types';
 import { useGetProducts } from '@/api/products/use-get-products';
 import { useUpdateProduct } from '@/api/products/use-update-product';
@@ -55,7 +54,6 @@ function EditProductForm({ product }: { product: Product }) {
       },
       {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ['products'] });
           toast.success('Product updated successfully!');
           router.back();
         },

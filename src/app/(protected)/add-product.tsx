@@ -5,7 +5,6 @@ import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { toast } from 'sonner-native';
 
-import { queryClient } from '@/api';
 import { useAddProduct } from '@/api/products/use-add-product';
 import { BaseView, Button, Text } from '@/components/ui';
 import { Image } from '@/components/ui/image';
@@ -39,7 +38,6 @@ export default function AddProduct() {
 
     mutate(productData, {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['products'] });
         setName('');
         setDescription('');
         setPrice('');

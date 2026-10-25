@@ -3,12 +3,16 @@ import { Link } from 'expo-router';
 import {
   Calendar,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
+  ClipboardList,
+  HandCoins,
   Pencil,
   ShoppingBag,
   ShoppingCart,
   TriangleAlert,
   User as UserIcon,
+  Users,
 } from 'lucide-react-native';
 import React, { useState } from 'react';
 import {
@@ -21,7 +25,9 @@ import {
 } from 'react-native';
 import { toast } from 'sonner-native';
 
+import { useGetAgents } from '@/api/agents';
 import { useGetProfile } from '@/api/auth/use-get-profile';
+import { useGetStaffCount } from '@/api/staff';
 import { useUpdateName } from '@/api/users';
 import { useDeleteAccount } from '@/api/users/use-delete-account';
 import LogoutBtn from '@/components/logout-btn';
@@ -342,12 +348,97 @@ function AccountInfo({ user }: { user: ProfileUser }) {
         value={format(new Date(user.createdAt), 'MMM dd, yyyy')}
       />
       {user.referralCode && (
-        <ProfileInfoItem
-          icon={<UserIcon size={24} color="#3B82F6" />}
-          label="Referral Code"
-          value={user.referralCode.code}
-        />
+        <Link href="/referral-tree" asChild>
+          <Pressable>
+            <ProfileInfoItem
+              icon={<UserIcon size={24} color="#3B82F6" />}
+              label="Referral Code"
+              value={user.referralCode.code}
+            />
+          </Pressable>
+        </Link>
       )}
+    </View>
+  );
+}
+
+function ManageStaffLink() {
+  const { data } = useGetStaffCount();
+  const count = data?.data ?? 0;
+
+  return (
+    <View className="mb-6">
+      <Link href="/manage-staff" asChild>
+        <Pressable className="flex-row items-center justify-between rounded-lg border border-gray-200 bg-white p-4">
+          <View className="flex-row items-center gap-3">
+            <View className="items-center justify-center rounded-full bg-brand-blue/10 p-2">
+              <Users size={24} color="#3B82F6" />
+            </View>
+            <View>
+              <Text className="text-base font-semibold text-gray-900">
+                Manage Staff
+              </Text>
+              <Text className="text-sm text-gray-500">
+                {count}/5 staff members
+              </Text>
+            </View>
+          </View>
+          <ChevronRight size={20} color="#9CA3AF" />
+        </Pressable>
+      </Link>
+    </View>
+  );
+}
+
+function ManageAgentsLink() {
+  const { data } = useGetAgents();
+  const count = data?.data?.length ?? 0;
+
+  return (
+    <View className="mb-6">
+      <Link href="/manage-agents" asChild>
+        <Pressable className="flex-row items-center justify-between rounded-lg border border-gray-200 bg-white p-4">
+          <View className="flex-row items-center gap-3">
+            <View className="items-center justify-center rounded-full bg-brand-blue/10 p-2">
+              <HandCoins size={24} color="#3B82F6" />
+            </View>
+            <View>
+              <Text className="text-base font-semibold text-gray-900">
+                Manage Agents
+              </Text>
+              <Text className="text-sm text-gray-500">
+                {count} agent{count === 1 ? '' : 's'}
+              </Text>
+            </View>
+          </View>
+          <ChevronRight size={20} color="#9CA3AF" />
+        </Pressable>
+      </Link>
+    </View>
+  );
+}
+
+function PendingCollectionsLink() {
+  return (
+    <View className="mb-6">
+      <Link href="/pending-collections" asChild>
+        <Pressable className="flex-row items-center justify-between rounded-lg border border-gray-200 bg-white p-4">
+          <View className="flex-row items-center gap-3">
+            <View className="items-center justify-center rounded-full bg-brand-blue/10 p-2">
+              <ClipboardList size={24} color="#3B82F6" />
+            </View>
+            <View>
+              <Text className="text-base font-semibold text-gray-900">
+                Agent Collections
+              </Text>
+              <Text className="text-sm text-gray-500">
+                Review pending payment approvals
+              </Text>
+            </View>
+          </View>
+          <ChevronRight size={20} color="#9CA3AF" />
+        </Pressable>
+      </Link>
     </View>
   );
 }
@@ -452,6 +543,17 @@ function ProfilePage() {
         />
 
         <AccountInfo user={user} />
+
+        {/* Manage Staff - Admin only */}
+        <RoleGate allowRoles={['ADMIN']}>
+          <ManageStaffLink />
+        </RoleGate>
+
+        {/* Manage Agents / Agent Collections - Admin only */}
+        <RoleGate allowRoles={['ADMIN']}>
+          <ManageAgentsLink />
+          <PendingCollectionsLink />
+        </RoleGate>
 
         {/* User Stats */}
         <RoleGate allowRoles={['USER']}>

@@ -1,6 +1,7 @@
 export type TokenType = {
   access: string;
   refresh: string;
+  expiresAt: number;
 };
 
 // export const getToken = () => getItem<TokenType>(TOKEN);

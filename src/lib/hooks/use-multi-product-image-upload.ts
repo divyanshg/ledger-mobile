@@ -8,6 +8,7 @@ import {
   useGetProductImagePresignedUrl,
 } from '@/api/products/use-product-image-presigned-url';
 import { uploadToS3 } from '@/api/upload';
+import { normalizeImageMimeType } from '@/api/upload/types';
 
 export interface ProductImageItem {
   /** Local unique ID for list key management */
@@ -28,8 +29,9 @@ function processAsset(
   asset: ImagePicker.ImagePickerAsset
 ): ProductImageItem | null {
   const fileName = asset.fileName || `product-image-${Date.now()}.jpg`;
-  const mimeType = (asset.mimeType ||
-    'image/jpeg') as AllowedProductImageMimeType;
+  const rawMimeType = asset.mimeType || 'image/jpeg';
+  const mimeType = (normalizeImageMimeType(rawMimeType) ??
+    rawMimeType) as AllowedProductImageMimeType;
   const fileSize = asset.fileSize || 0;
 
   if (!PRODUCT_IMAGE_CONSTRAINTS.ALLOWED_MIME_TYPES.includes(mimeType)) {
@@ -135,14 +137,16 @@ export function useMultiProductImageUpload(initialUrls: string[] = []) {
           if (img.uploadedUrl) return img.uploadedUrl;
           if (!img.pendingUpload) return null;
 
-          const { uploadUrl, fileUrl } = await getPresignedUrl.mutateAsync({
-            fileName: img.pendingUpload.fileName,
-            mimeType: img.pendingUpload.mimeType,
-            fileSize: img.pendingUpload.fileSize,
-          });
+          const { uploadUrl, fileKey, fileUrl } =
+            await getPresignedUrl.mutateAsync({
+              fileName: img.pendingUpload.fileName,
+              mimeType: img.pendingUpload.mimeType,
+              fileSize: img.pendingUpload.fileSize,
+            });
 
           const result = await uploadToS3({
             uploadUrl,
+            fileKey,
             fileUri: img.uri,
             mimeType: img.pendingUpload.mimeType,
           });

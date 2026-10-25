@@ -61,7 +61,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
-      backgroundColor: '#ffffff',
+      backgroundColor: '#AD2228',
     },
     edgeToEdgeEnabled: true,
     newArchEnabled: true,
@@ -111,10 +111,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     'expo-localization',
     'expo-router',
+    '@react-native-community/datetimepicker',
     ['app-icon-badge', appIconBadgeConfig],
     ['react-native-edge-to-edge'],
     ['./plugins/with-ndk-version.js', '27.1.12297006'],
     ['./plugins/with-16kb-libs.js'],
+    ['./plugins/with-android-image-permissions.js'],
   ],
   extra: {
     ...ClientEnv,

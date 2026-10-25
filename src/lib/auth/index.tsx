@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { queryClient } from '@/api/common/api-provider';
+
 import { _storage } from '../storage';
 import { resetUser } from '../stores';
 import { createSelectors } from '../utils';
@@ -50,6 +52,7 @@ const _useAuth = create<AuthState>()(
 
       signIn: (token) => {
         set({ status: 'signIn', token });
+        queryClient.invalidateQueries();
       },
 
       signOut: () => {
@@ -59,6 +62,7 @@ const _useAuth = create<AuthState>()(
           userExists: false,
           phone_number: null,
         });
+        queryClient.clear();
         resetUser();
       },
 

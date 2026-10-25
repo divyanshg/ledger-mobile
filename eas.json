@@ -13,7 +13,7 @@
         "autoIncrement": true
       },
       "android": {
-        "buildType": "app-bundle",
+        "buildType": "apk",
         "image": "latest",
         "autoIncrement": true
       },

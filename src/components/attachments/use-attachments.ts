@@ -12,6 +12,7 @@ import {
   normalizeImageMimeType,
 } from '@/api/upload/types';
 import { uploadToS3 } from '@/api/upload/upload-to-s3';
+import { normalizePickerUri } from '@/api/upload/normalize-uri';
 import { useGetPresignedUrl } from '@/api/upload/use-presigned-url';
 
 interface UseAttachmentsOptions {
@@ -97,10 +98,14 @@ export function useAttachments({
           fileSize: attachment.fileSize,
         });
 
+        // Normalize URI on Android (convert content:// to file://)
+        const normalizedUri = await normalizePickerUri(attachment.localUri);
+
         const uploadResult = await uploadToS3({
           uploadUrl,
-          fileUri: attachment.localUri,
+          fileUri: normalizedUri,
           mimeType: attachment.mimeType,
+          fileKey,
           onProgress: (progress) =>
             updateAttachment(setAttachments, attachment.id, { progress }),
         });
@@ -180,7 +185,7 @@ export function useAttachments({
       const options: ImagePicker.ImagePickerOptions = {
         mediaTypes: ['images'],
         allowsEditing: false,
-        quality: 0.8,
+        quality: 1,
         allowsMultipleSelection: source !== 'camera',
         selectionLimit: remaining,
       };
@@ -215,7 +220,7 @@ export function useAttachments({
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: false,
-      quality: 0.8,
+      quality: 1,
       allowsMultipleSelection: true,
       selectionLimit: remaining,
     });

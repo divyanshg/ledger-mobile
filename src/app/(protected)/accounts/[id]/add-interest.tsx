@@ -10,7 +10,7 @@ function AddInterest() {
   const router = useRouter();
   return (
     <>
-      <View className="px-4">
+      <View className="ios:pt-[56px] android:pt-[40px] px-4">
         <ScreenHeader title="" />
       </View>
       <AddInterestForm

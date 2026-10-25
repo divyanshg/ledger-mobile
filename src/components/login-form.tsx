@@ -6,7 +6,7 @@ import { Text, TextInput, TouchableOpacity } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, ControlledInput, Select, View } from '@/components/ui';
+import { Button, ControlledInput, View } from '@/components/ui';
 
 // New type for email form data
 export type EmailFormData = {
@@ -59,7 +59,14 @@ export const LoginForm = ({
             <View className="h-auto w-full rounded-t-[40px] bg-white px-6 pb-12 pt-10 shadow-2xl">
               {/* Form Header */}
               <View className="mb-8 flex-row items-center justify-between">
-                <Text className="text-2xl font-bold text-brand-blue">
+                <Text
+                  className="text-2xl font-bold text-brand-blue"
+                  testID={
+                    mode === 'phone'
+                      ? 'phone-login-title'
+                      : 'secure-login-title'
+                  }
+                >
                   {mode === 'phone' ? 'Phone Login' : 'Secure Login'}
                 </Text>
                 {/* Visual indicator of active mode */}
@@ -86,7 +93,6 @@ export const LoginForm = ({
                             +91
                           </Text>
                           <TextInput
-                            testID="phoneNumber"
                             onBlur={onBlur}
                             onChangeText={(text) => {
                               // Only allow digits and limit to 10 characters
@@ -100,6 +106,7 @@ export const LoginForm = ({
                             keyboardType="phone-pad"
                             maxLength={10}
                             className="flex-1 py-4 font-medium text-slate-900"
+                            testID="phone-input-field"
                           />
                         </View>
                       )}
@@ -180,7 +187,6 @@ export const LoginForm = ({
 
                 <View className="android:mt-6 ios:mb-6">
                   <Button
-                    testID="login-button"
                     label={isLoggingIn ? 'Verifying...' : 'Login'}
                     onPress={handleSubmit(onSubmit)}
                     disabled={isLoggingIn}
@@ -188,6 +194,7 @@ export const LoginForm = ({
                     // Making the button massive and bold
                     className="h-14 w-full rounded-2xl bg-brand-blue py-4 shadow-lg shadow-blue-900/20"
                     textClassName="text-white font-bold"
+                    testID="submit-phone-button"
                   />
                 </View>
               </View>

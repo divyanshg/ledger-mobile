@@ -1,20 +1,8 @@
 /* eslint-disable max-lines-per-function */
-import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
+import { ExternalLink, FileText } from 'lucide-react-native';
+import React, { useMemo, useRef, useState } from 'react';
 import {
-  ExternalLink,
-  FileText,
-  Image as ImageIcon,
-} from 'lucide-react-native';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  ActivityIndicator,
   Dimensions,
   FlatList,
   Linking,
@@ -28,7 +16,9 @@ import { type LedgerEntry } from '@/api/ledger';
 import { useGetDownloadUrl } from '@/api/upload';
 import { type Attachment, isImageMimeType } from '@/api/upload/types';
 import { BaseView, Text } from '@/components/ui';
+import { Image } from '@/components/ui/image';
 import ScreenHeader from '@/components/ui/screen-header';
+import { getProxyFileUrl } from '@/lib/utils';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const PREVIEW_WIDTH = SCREEN_WIDTH - 24;
@@ -46,53 +36,23 @@ export default function EntryAttachmentsScreen() {
 
   const attachments = entry?.attachments ?? [];
   const [activeIndex, setActiveIndex] = useState(0);
-  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+  const activeAttachment = attachments[activeIndex];
   const [loadingAttachmentId, setLoadingAttachmentId] = useState<string | null>(
     null
   );
   const sliderRef = useRef<FlatList<Attachment>>(null);
-  // Refs prevent re-creating the callback when signedUrls state changes,
-  // which avoids concurrent duplicate fetches on Android (more frequent re-renders).
-  const signedUrlsCacheRef = useRef<Record<string, string>>({});
-  const fetchingRef = useRef<Set<string>>(new Set());
 
-  const getAttachmentSignedUrl = useCallback(
-    async (attachment: Attachment) => {
-      const cachedUrl = signedUrlsCacheRef.current[attachment.id];
-      if (cachedUrl) return cachedUrl;
-
-      // Prevent duplicate concurrent fetches for the same attachment
-      if (fetchingRef.current.has(attachment.id)) return null;
-
-      fetchingRef.current.add(attachment.id);
-      setLoadingAttachmentId(attachment.id);
-      try {
-        const response = await getDownloadUrl({ fileKey: attachment.fileKey });
-        if (!response.downloadUrl) return null;
-        signedUrlsCacheRef.current[attachment.id] = response.downloadUrl;
-        setSignedUrls((prev) => ({
-          ...prev,
-          [attachment.id]: response.downloadUrl,
-        }));
-        return response.downloadUrl;
-      } catch {
-        return null;
-      } finally {
-        fetchingRef.current.delete(attachment.id);
-        setLoadingAttachmentId((prev) =>
-          prev === attachment.id ? null : prev
-        );
-      }
-    },
-    [getDownloadUrl] // stable — no signedUrls dependency
-  );
-
-  const activeAttachment = attachments[activeIndex];
-
-  useEffect(() => {
-    if (!activeAttachment) return;
-    void getAttachmentSignedUrl(activeAttachment);
-  }, [activeAttachment, getAttachmentSignedUrl]);
+  const openAttachmentExternally = async () => {
+    const active = attachments[activeIndex];
+    if (!active) return;
+    setLoadingAttachmentId(active.id);
+    try {
+      const response = await getDownloadUrl({ fileKey: active.fileKey });
+      if (response?.downloadUrl) await Linking.openURL(response.downloadUrl);
+    } finally {
+      setLoadingAttachmentId(null);
+    }
+  };
 
   const onSliderScrollEnd = (
     event: NativeSyntheticEvent<NativeScrollEvent>
@@ -110,42 +70,20 @@ export default function EntryAttachmentsScreen() {
     setActiveIndex(index);
   };
 
-  const openAttachmentExternally = async () => {
-    if (!activeAttachment) return;
-    const url = await getAttachmentSignedUrl(activeAttachment);
-    if (!url) return;
-    await Linking.openURL(url);
-  };
-
   const renderPreviewSlide = ({ item }: { item: Attachment }) => {
     const isImage = isImageMimeType(item.mimeType);
-    const imageUrl = signedUrls[item.id];
-    const isLoadingCurrent = loadingAttachmentId === item.id;
 
     return (
       <View style={{ width: PREVIEW_WIDTH }} className="items-center px-1">
         <View className="h-[340px] w-full items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
           {isImage ? (
-            imageUrl ? (
-              <Image
-                source={{ uri: imageUrl }}
-                recyclingKey={item.id}
-                style={{ width: '100%', height: '100%' }}
-                contentFit="contain"
-                cachePolicy="memory-disk"
-              />
-            ) : (
-              <View className="items-center">
-                {isLoadingCurrent ? (
-                  <ActivityIndicator size="small" color="#475569" />
-                ) : (
-                  <ImageIcon size={32} color="#64748b" />
-                )}
-                <Text className="mt-2 text-sm text-slate-600">
-                  Loading image...
-                </Text>
-              </View>
-            )
+            <Image
+              source={{ uri: getProxyFileUrl(item.fileKey) }}
+              recyclingKey={item.id}
+              style={{ width: '100%', height: '100%' }}
+              contentFit="contain"
+              cachePolicy="memory-disk"
+            />
           ) : (
             <View className="items-center px-4">
               <FileText size={54} color="#dc2626" />
@@ -199,7 +137,6 @@ export default function EntryAttachmentsScreen() {
             showsHorizontalScrollIndicator={false}
             renderItem={renderPreviewSlide}
             onMomentumScrollEnd={onSliderScrollEnd}
-            extraData={signedUrls}
             getItemLayout={(_, index) => ({
               length: PREVIEW_WIDTH,
               offset: PREVIEW_WIDTH * index,
@@ -214,12 +151,10 @@ export default function EntryAttachmentsScreen() {
               horizontal
               keyExtractor={(item) => `thumb-${item.id}`}
               showsHorizontalScrollIndicator={false}
-              extraData={signedUrls}
               contentContainerStyle={{ paddingHorizontal: 2 }}
               renderItem={({ item, index }) => {
                 const isActive = index === activeIndex;
                 const isImage = isImageMimeType(item.mimeType);
-                const thumbUri = signedUrls[item.id];
 
                 return (
                   <Pressable
@@ -230,16 +165,14 @@ export default function EntryAttachmentsScreen() {
                       }`}
                   >
                     <View className="h-[58px] items-center justify-center bg-slate-100">
-                      {isImage && thumbUri ? (
+                      {isImage ? (
                         <Image
-                          source={{ uri: thumbUri }}
+                          source={{ uri: getProxyFileUrl(item.fileKey) }}
                           recyclingKey={`thumb-${item.id}`}
                           style={{ width: '100%', height: '100%' }}
                           contentFit="cover"
                           cachePolicy="memory-disk"
                         />
-                      ) : isImage ? (
-                        <ImageIcon size={18} color="#64748b" />
                       ) : (
                         <FileText size={18} color="#dc2626" />
                       )}

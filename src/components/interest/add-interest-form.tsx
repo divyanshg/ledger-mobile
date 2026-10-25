@@ -70,7 +70,7 @@ function AddInterestForm({
 
   return (
     <View style={{ flex: 1 }}>
-      <View className="mb-4 flex flex-row items-center justify-between border-b border-gray-200 px-4 pb-2">
+      <View className="mb-4 flex flex-row items-center justify-between border-b border-gray-200 px-4 pb-2 ">
         <Text className="text-xl font-bold text-gray-900">
           Add Interest Entry
         </Text>

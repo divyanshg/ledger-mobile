@@ -1,5 +1,6 @@
 /* eslint-disable max-lines-per-function */
 import { FlashList } from '@shopify/flash-list';
+import { Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import Fuse from 'fuse.js';
 import React, { useMemo, useState } from 'react';
@@ -15,12 +16,23 @@ import { BaseView } from '@/components/ui';
 import { EmptyList } from '@/components/ui/list';
 import SearchInput from '@/components/ui/search';
 import { usePullToRefresh } from '@/lib/hooks';
+import { ROLE_HOME_ROUTE, useRoles } from '@/lib/providers/roles-provider';
 
-export default function AccountsPage() {
+export default function IndexRoute() {
+  const { activeRole } = useRoles();
+  const home = activeRole ? ROLE_HOME_ROUTE[activeRole] : undefined;
+  if (home) return <Redirect href={home as any} />;
+  return <AccountsPage />;
+}
+
+function AccountsPage() {
   const { data, isLoading, error, refetch } = useGetAccounts();
   const { refetch: refetchOverview } = useGetOverview();
   const [searchQuery, setSearchQuery] = useState('');
-  const { isRefreshing, onRefresh: handleRefresh } = usePullToRefresh(refetch, refetchOverview);
+  const { isRefreshing, onRefresh: handleRefresh } = usePullToRefresh(
+    refetch,
+    refetchOverview
+  );
 
   const accounts = useMemo(() => data?.data ?? [], [data]);
 
@@ -64,8 +76,8 @@ export default function AccountsPage() {
   return (
     // Changed h-screen to flex-1 for better device compatibility
     <View className="w-full flex-1 bg-brand-blue">
-      <StatusBar style="dark" />
-      <View className="ios:pt-4 android:pt-[24px] bg-brand-blue px-2 pb-4">
+      <StatusBar style="light" />
+      <View className="ios:pt-[56px] android:pt-[40px] bg-brand-blue px-2 pb-4">
         <DashboardHeader />
         <BalanceCard />
       </View>
